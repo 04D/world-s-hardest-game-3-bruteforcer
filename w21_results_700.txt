@@ -1,0 +1,64 @@
+Lt1  .35842 s  700x500   frame 122  (LOW on 0 frames)  coin order: 0 1 3 2 4 5
+Lt2  .74474 s  700x500   frame 246  (LOW on 4 frames)  coin order: 0 1 2 3
+Lt3  .38832 s  700x500   frame 229  (LOW on 33 frames)  (simplified doors, route checked with the real doors)  coin
+Lt4  1.1366 s  700x500   frame 254  (LOW on 27 frames)  coin order: 2 3 1 0
+L1  .31845 s  700x500   frame 93  (LOW on 1 frame)  coin order: 0 1 2
+L2  .28211 s  700x500   frame 79  (LOW on 0 frames)  coin order: 0 1
+L3  .50446 s  700x500   frame 333  (LOW on 40 frames)  coin order: 0
+L4  .86951 s  700x500   frame 286  (LOW on 4 frames)  (simplified doors, route checked with the real doors)  coin 
+L5  1.9406 s  700x500   frame 343  (LOW on 8 frames)  coin order: 2 1 0 3
+L6  .47767 s  700x500   frame 312  (LOW on 5 frames)  coin order: 2 3 0 1 5 4 6 7
+L7  .18883 s  700x500   frame 41  (LOW on 1 frame)  coin order:
+L8  .60432 s  700x500   frame 127  (LOW on 9 frames)  coin order: 2 0 1 3
+L9  .50849 s  700x500   frame 161  (LOW on 10 frames)  coin order: 2 3 1 0
+L10  1.4239 s  700x500   frame 422  (LOW on 0 frames)  coin order:
+L11  .75726 s  700x500   frame 299  (LOW on 5 frames)  coin order: 0 3 2 1
+L12  .43477 s  700x500   frame 121  (LOW on 2 frames)  coin order: 1 3 0 2
+L13  .40077 s  700x500   frame 235  (LOW on 2 frames)  coin order:
+L14  .39318 s  700x500   frame 133  (LOW on 1 frame)  coin order:
+L15  .76296 s  700x500   frame 205  (LOW on 2 frames)  coin order: 6 5 3 2 1 0 7 4
+L16  .58195 s  700x500   frame 353  (LOW on 6 frames)  (simplified doors, route checked with the real doors)  coin 
+L17  .37825 s  700x500   frame 139  (LOW on 61 frames)  coin order:
+L18  .69928 s  700x500   frame 143  (LOW on 1 frame)  coin order: 1 7 3 0 4 6 8 5 2
+L19  .68069 s  700x500   frame 218  (LOW on 6 frames)  coin order: 3 2 1 0
+L20  1.1346 s  700x500   frame 291  (LOW on 14 frames)  (coins tracked 5/28)  coin order: 5 4 3 2 1 0 23 22 20 19 1
+L21  1.2963 s  700x500   frame 272  (LOW on 5 frames)  coin order: 0
+L22  .43524 s  700x500   frame 195  (LOW on 5 frames)  coin order:
+L23  1.0122 s  700x500   frame 428  (LOW on 15 frames)  (simplified doors, route checked with the real doors)  coin
+L24  22.562 s  700x500   frame 771  (LOW on 123 frames)  (simplified doors, route checked with the real doors)  coi
+L25  73.612 s  700x500   frame 350  (LOW on 5 frames)  (coins tracked 17/24)  coin order: 2 15 11 3 10 4 9 7 14 1 0
+L26  .54151 s  700x500   frame 160  (LOW on 9 frames)  coin order:
+L27  1.2322 s  700x500   frame 367  (LOW on 22 frames)  (simplified doors, route checked with the real doors)  coin
+L28  1.1529 s  700x500   frame 388  (LOW on 83 frames)  (simplified doors, route checked with the real doors)  coin
+L29  .51232 s  700x500   frame 199  (LOW on 7 frames)  coin order:
+L30  .28529 s  700x500   frame 139  (LOW on 1 frame)  coin order:
+L31  3.4920 s  700x500   frame 449  (LOW on 69 frames)  (simplified doors, route checked with the real doors)  coin
+L32  .77880 s  700x500   frame 428  (LOW on 143 frames)  coin order: 2 0 1
+L33  .63351 s  700x500   frame 248  (LOW on 12 frames)  coin order:
+L34  1.1757 s  700x500   frame 550  (LOW on 17 frames)  coin order:
+L35  3.1679 s  700x500   frame 523  (LOW on 11 frames)  coin order: 8 9 3 4 0 7 6 1 10 11 2 5
+L36  .25050 s  700x500   frame 89  (LOW on 0 frames)  coin order:
+L37  .99436 s  700x500   frame 225  (LOW on 6 frames)  coin order:
+L38  .68726 s  700x500   frame 207  (LOW on 2 frames)  coin order: 0 2 3 1
+L39  .92072 s  700x500   frame 293  (LOW on 20 frames)  coin order: 4 3 5 0 1 2
+L40  1.2935 s  700x500   frame 411  (LOW on 11 frames)  coin order: 0 1 3 2
+L41  8.5908 s  700x500   frame 287  (LOW on 5 frames)  (coins tracked 6/22)  coin order: 2 9 10 1 3 4 5 8 7 6 0 13 
+L42  .65631 s  700x500   frame 262  (LOW on 11 frames)  (coins tracked 4/48)  coin order: 0 1 2 3 4 5 6 7 8 9 10 11
+L43  .40367 s  700x500   frame 177  (LOW on 1 frame)  (simplified doors, route checked with the real doors)  coin o
+L44  .47376 s  700x500   frame 160  (LOW on 2 frames)  coin order: 1 0 3 2
+L45  .68575 s  700x500   frame 515  (LOW on 12 frames)  coin order:
+L46  5.8502 s  700x500   frame 189  (LOW on 4 frames)  coin order: 1 0 4 7 8 5 6 11 10 12 9 3 2
+L47  1.5191 s  700x500   frame 502  (LOW on 115 frames)  (simplified doors, route checked with the real doors)  coi
+L48  .57254 s  700x500   frame 220  (LOW on 1 frame)  coin order: 1 3 0 2
+L49  .39996 s  700x500   frame 158  (LOW on 8 frames)  coin order:
+L50  4.9911 s  700x500   frame 321  (LOW on 0 frames)  (coins tracked 12/27)  coin order: 0 10 23 19 3 13 24 5 20 1
+L51  1.0815 s  700x500   frame 288  (LOW on 1 frame)  coin order: 0 1 2 3 4 5 6 7 8 9 10
+L52  .63385 s  700x500   frame 325  (LOW on 2 frames)  coin order:
+L53  1.4135 s  700x500   frame 220  (LOW on 4 frames)  coin order: 2 1 4 5 0 3
+L54  1.1020 s  700x500   frame 558  (LOW on 27 frames)  coin order:
+L55  39.345 s  700x500   frame 663  (LOW on 28 frames)  (coins tracked 24/72)  coin order: 2 11 1 3 5 0 4 6 7 8 9 1
+L56  2.5419 s  700x500   frame 221  (LOW on 4 frames)  coin order: 12 0 2 6 8 7 9 1 3 4 5 13 10 11
+L57  .72487 s  700x500   frame 240  (LOW on 6 frames)  coin order:
+L58  1.7972 s  700x500   frame 192  (LOW on 12 frames)  coin order: 0 1 2 3
+L59  .89234 s  700x500   frame 300  (LOW on 4 frames)  coin order: 0 5 4 1 2 3
+L60  1.3123 s  700x500   frame 162  (LOW on 5 frames)  coin order: 7 2 3 5 0 6 1 4
