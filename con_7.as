@@ -20,8 +20,6 @@ package TWHG3_AG_fla
    import flash.ui.ContextMenu;
    import flash.ui.ContextMenuItem;
    import flash.ui.Keyboard;
-   import flash.utils.Timer;
-   import flash.events.TimerEvent;
    
    [Embed(source="/_assets/assets.swf", symbol="symbol1069")]
    public dynamic class con_7 extends MovieClip
@@ -451,15 +449,6 @@ package TWHG3_AG_fla
          this.framesSinceSafe++;
          this.updateBars();
          this.calculateMovement();
-         if(this.autoInputActive)
-         {
-            this.autoInputIndex++;
-            if(this.autoInputIndex >= this.autoInputs.length)
-            {
-               this.autoInputActive = false;
-               this.progressForwards = false;
-            }
-         }
          this.justProgressedScene = false;
          if(!this.inMainGame)
          {
@@ -4949,13 +4938,7 @@ package TWHG3_AG_fla
          var moveOptions:Array = [];
          this.playerPreviousX = this.player.x;
          this.playerPreviousY = this.player.y;
-         if(this.autoInputActive)
-         {
-            inputTexts = this.autoInputs[this.autoInputIndex];
-            inputs = this.getBooleanInputs(inputTexts);
-            this.movement(inputs);
-         }
-         else if(this.tasMode == "read")
+         if(this.tasMode == "read")
          {
             inputTexts = this.tasDataObject.data.scenes[this.scene].frames[this.currentSceneFrame].inputTexts;
             inputs = this.getBooleanInputs(inputTexts);
@@ -8374,95 +8357,6 @@ package TWHG3_AG_fla
          this.__toolAssistText = this.createTextfield(0,510,875,50);
          this.__toolAssistText.defaultTextFormat = this.createTextFormat(20,this.COLOR.BLACK,TextFormatAlign.RIGHT,"Arial",false);
          this.__toolAssistText.text = "";
-         this.__tasInputText = this.createTextfield(10,10,880,28);
-         this.__tasInputText.defaultTextFormat = this.createTextFormat(16,this.COLOR.WHITE,TextFormatAlign.LEFT,"Arial",false);
-         this.__tasInputText.type = TextFieldType.INPUT;
-         this.__tasInputText.selectable = true;
-         this.__tasInputText.mouseEnabled = true;
-         this.__tasInputText.border = true;
-         this.__tasInputText.background = true;
-         this.__tasInputText.backgroundColor = 0x222222;
-         this.__tasInputText.text = "";
-         this.__tasInputText.addEventListener(Event.CHANGE,this.tasInputChanged);
-         this.__tasInputText.addEventListener(KeyboardEvent.KEY_DOWN,this.tasInputKeyDown);
-         this.__tasPlayButton = this.createTextfield(10,42,180,24);
-         this.__tasPlayButton.defaultTextFormat = this.createTextFormat(16,this.COLOR.WHITE,TextFormatAlign.CENTER,"Arial",true);
-         this.__tasPlayButton.selectable = false;
-         this.__tasPlayButton.mouseEnabled = true;
-         this.__tasPlayButton.buttonMode = true;
-         this.__tasPlayButton.border = true;
-         this.__tasPlayButton.background = true;
-         this.__tasPlayButton.backgroundColor = 0x444444;
-         this.__tasPlayButton.text = "PLAY TAS";
-         this.__tasPlayButton.addEventListener(MouseEvent.CLICK,this.playTasString);
-         this.__tasHintText = this.createTextfield(200,42,690,24);
-         this.__tasHintText.defaultTextFormat = this.createTextFormat(13,this.COLOR.WHITE,TextFormatAlign.LEFT,"Arial",false);
-         this.__tasHintText.text = "Paste inputs (one token per frame, '-' waits), then click PLAY";
-      }
-
-      public function playTasString(e:MouseEvent = null) : void
-      {
-         var s:String = this.__tasInputText.text;
-         if(s == null)
-         {
-            return;
-         }
-         s = s.replace(/[,\r\n\t]+/g," ");
-         s = s.replace(/^\s+|\s+$/g,"");
-         if(s == "")
-         {
-            return;
-         }
-         var toks:Array = s.split(/\s+/);
-         var inputs:Array = [];
-         var i:int = 0;
-         while(i < toks.length)
-         {
-            var t:String = toks[i];
-            var arr:Array = [];
-            if(t != "-")
-            {
-               var j:int = 0;
-               while(j < t.length)
-               {
-                  arr.push(t.charAt(j));
-                  j++;
-               }
-            }
-            inputs.push(arr);
-            i++;
-         }
-         this.autoInputs = inputs;
-         this.autoInputIndex = 0;
-         this.autoInputActive = true;
-         this.progressForwards = true;
-         this.progressBackwards = false;
-         this.gamePaused = false;
-         this.tasMode = "write";
-      }
-
-      public function tasInputChanged(e:Event) : void
-      {
-         if(this.tasChangeTimer)
-         {
-            this.tasChangeTimer.stop();
-         }
-         this.tasChangeTimer = new Timer(500,1);
-         this.tasChangeTimer.addEventListener(TimerEvent.TIMER,this.tasInputTimer);
-         this.tasChangeTimer.start();
-      }
-
-      public function tasInputTimer(e:TimerEvent) : void
-      {
-         this.playTasString(null);
-      }
-
-      public function tasInputKeyDown(e:KeyboardEvent) : void
-      {
-         if(e.keyCode == Keyboard.ENTER)
-         {
-            this.playTasString(null);
-         }
       }
       
       public function initText() : void
