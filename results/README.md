@@ -17,17 +17,34 @@ Reproduce the Level 1 route:
 ## Files
 
 * `level1_base_2962.txt` - verified 2962-frame Level 1 route and its inputs.
+* `level1_base_nefields_2962.txt` - same route with enemy-free fields during
+  invincibility; identical result.
 * `level1_plan1_3214.txt` - plan 1, which also collects B3's key; 3214 frames.
+* `level1_swap_allkeys_no_route.txt` - B3 before B1 with every optional key;
+  no route within 12000 frames.
+* `level1_b1key_lastcoin_no_route.txt` - B3 before B1, B1 key + last coin;
+  no route within 12000 frames (48.7M states).
 
-The world-record Level 1 time is 2730 frames. The gap is in cutscene movement:
-the record uses B1's key pickup animation to clip through enemies to a checkpoint,
-and arranges the last coin in B1 so the gold-door animation clips enemies too.
-The Stage-1 planner normally skips those optional keys, so the Stage-2 search
-never sees the invincibility window. `--anim-keys` collects every room key;
-`--swap-rooms A B` swaps two room visits (for Level 1, `--swap-rooms 3 4` puts
-B3 before B1 so B1 holds the last coin).
+## Level 1 world record gap
 
-## Logs
+World record: 2730 frames. The current verified route is 2962. The record uses
+cutscene movement:
 
-The long-running experiment logs are written under `/tmp` while a run is active
-and are not persistent. Copy the output here when a run matters.
+* B1's key pickup starts the 70-frame invincibility window (10 movable frames).
+  The record clips through enemies to a checkpoint.
+* The record makes B1 hold the last coin. Collecting it starts the gold-door
+  animation, which clips enemies again.
+
+The Stage-1 planner normally skips those optional keys, so Stage 2 never sees
+the window. New experiment options:
+
+* `--anim-keys` collects every room key; `--anim-room N` collects only room N's
+  optional keys.
+* `--swap-rooms A B` swaps the first A and B visits in each plan. For Level 1,
+  `--swap-rooms 3 4` puts B3 before B1 so B1 has the last coin.
+
+The B3-first swap already saves 60 frames on the B3 coin leg (640 vs 700). The
+B1 last-coin/key leg is the blocker: the beam does not find the clip and exit
+within 12000 frames. Next work is the B1 checkpoint choice (the key animation
+reaches the checkpoint nearest the key, not the room-entry checkpoint) and
+leaving the exit-side coin last.

@@ -1,0 +1,12 @@
+  [seg] A2 -> B2 pos=(150,301) keysInRoom=1 curKeys=0 collectCoins=1 roomCoins=12 roomKeys=1 roomDoors=1
+  [L1:A2:B2:1] A2 -> B2: 372f (total 372f, states=1469014)
+  [seg] B2 -> C2 pos=(24,322) keysInRoom=0 curKeys=1 collectCoins=1 roomCoins=8 roomKeys=0 roomDoors=4
+  [L1:B2:C2:1] B2 -> C2: 278f (total 650f, states=2536772)
+  [seg] C2 -> B2 pos=(24,321) keysInRoom=6 curKeys=1 collectCoins=0 roomCoins=0 roomKeys=2 roomDoors=1
+  [L1:C2:B2:1] C2 -> B2: 382f (total 1032f, states=4030158)
+  [seg] B2 -> B3 pos=(877,320) keysInRoom=0 curKeys=7 collectCoins=0 roomCoins=8 roomKeys=0 roomDoors=4
+  [L1:B2:B1:1] B2 -> B3: 122f (total 1154f, states=4460669)
+  [seg] B3 -> B2 pos=(484,61) keysInRoom=16 curKeys=7 collectCoins=1 roomCoins=12 roomKeys=1 roomDoors=0
+  [seg 4 B3] failed within 10846 frames (frontier x=223..688 y=61..353 coins=12(max 12) keys=7/16)
+Level 1 900x600: no route within --max 12000 (lb=1371, states=48824172)
+rc=0

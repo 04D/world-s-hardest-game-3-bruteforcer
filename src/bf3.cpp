@@ -549,12 +549,13 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
         uint32_t kHere = 0;
         for (const auto &ky : L.rooms[rm].keys) {
             if (!((keysCollectedSoFar >> ky.keyIdx) & 1u)) {
+                bool wanted = false;
                 for (int pk : plan.keyOrder) {
-                    if (pk == ky.keyIdx) {
-                        kHere |= (1u << ky.keyIdx);
-                        keysCollectedSoFar |= (1u << ky.keyIdx);
-                        break;
-                    }
+                    if (pk == ky.keyIdx) { wanted = true; break; }
+                }
+                if (wanted || o.animKeys || o.animRoom == rm) {
+                    kHere |= (1u << ky.keyIdx);
+                    keysCollectedSoFar |= (1u << ky.keyIdx);
                 }
             }
         }
@@ -715,6 +716,7 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
         // coin-heavy rooms to avoid excessive memory use.
         std::vector<std::vector<int>> coinDist;
         std::vector<int> coinField; // one multi-source field for coin-heavy rooms
+        std::vector<int> coinFieldNE; // same, ignoring the permanent-enemy mask
         if (seg.collectCoins && R.coins.size() <= 128) {
             coinDist.reserve(R.coins.size());
             for (const auto &co : R.coins) {
@@ -728,6 +730,12 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
                     std::printf("  coin %d at (%d,%d) unreachable from start\n",
                                 co.globalIdx, cx, cy);
             }
+            std::vector<std::pair<int, int>> tgAll;
+            for (const auto &co : R.coins) {
+                if (cur.hasCoin(co.globalIdx)) continue;
+                tgAll.push_back({(co.hit.x0 + co.hit.x1) / 40, (co.hit.y0 + co.hit.y1) / 40});
+            }
+            if (!tgAll.empty()) coinFieldNE = makeField(tgAll, finalKeys, finalAllCoins, false);
         } else if (seg.collectCoins) {
             std::vector<std::pair<int, int>> tg;
             tg.reserve(R.coins.size());
@@ -735,11 +743,15 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
                 if (cur.hasCoin(co.globalIdx)) continue;
                 tg.push_back({(co.hit.x0 + co.hit.x1) / 40, (co.hit.y0 + co.hit.y1) / 40});
             }
-            if (!tg.empty()) coinField = makeField(tg, finalKeys, finalAllCoins);
+            if (!tg.empty()) {
+                coinField = makeField(tg, finalKeys, finalAllCoins);
+                coinFieldNE = makeField(tg, finalKeys, finalAllCoins, false);
+            }
         }
 
         // Key targets also need a wall-distance field. Manhattan distance points straight
         // through a closed door; the field follows the corridor the player can actually use.
+        std::vector<std::vector<int>> keyDistNE(R.keys.size());
         std::vector<std::vector<int>> keyDist(R.keys.size());
         std::unordered_map<int, int> keyPos;
         for (int i = 0; i < (int)plan.keyOrder.size(); i++) keyPos[plan.keyOrder[i]] = i;
@@ -761,6 +773,7 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
                     kmask |= (1u << other.keyIdx);
             }
             keyDist[ki] = makeField({{kx, kyPos}}, kmask, curAllCoins);
+            keyDistNE[ki] = makeField({{kx, kyPos}}, kmask, curAllCoins, false);
             if (getenv("WHG3_FIELD_TRACE"))
                 std::printf("  key %d at (%d,%d) field(start)=%.0f field(center)=%.0f\n",
                             ky.keyIdx, kx, kyPos, fieldAt(keyDist[ki], 125, 300),
@@ -805,7 +818,8 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
                     int cx = (co.hit.x0 + co.hit.x1) / 40;
                     int cy = (co.hit.y0 + co.hit.y1) / 40;
                     double d;
-                    if (ci < coinDist.size()) d = fieldAt(coinDist[ci], s.px, s.py);
+                    if (s.invincibleLeft > 0 && !coinFieldNE.empty()) d = fieldAt(coinFieldNE, s.px, s.py);
+                    else if (ci < coinDist.size()) d = fieldAt(coinDist[ci], s.px, s.py);
                     else if (!coinField.empty()) d = fieldAt(coinField, s.px, s.py);
                     else d = (double)(std::abs(s.px - cx) + std::abs(s.py - cy));
                     bestCoin = std::min(bestCoin, d);
@@ -830,9 +844,12 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
                 const auto &ky = R.keys[nextKeyKi];
                 int kx = (ky.hit.x0 + ky.hit.x1) / 40;
                 int kyPos = (ky.hit.y0 + ky.hit.y1) / 40;
-                bestKey = (nextKeyKi < (int)keyDist.size() && !keyDist[nextKeyKi].empty())
-                    ? fieldAt(keyDist[nextKeyKi], s.px, s.py)
-                    : (double)(std::abs(s.px - kx) + std::abs(s.py - kyPos));
+                if (s.invincibleLeft > 0 && nextKeyKi < (int)keyDistNE.size() && !keyDistNE[nextKeyKi].empty())
+                    bestKey = fieldAt(keyDistNE[nextKeyKi], s.px, s.py);
+                else
+                    bestKey = (nextKeyKi < (int)keyDist.size() && !keyDist[nextKeyKi].empty())
+                        ? fieldAt(keyDist[nextKeyKi], s.px, s.py)
+                        : (double)(std::abs(s.px - kx) + std::abs(s.py - kyPos));
             }
 
             // One uncollected objective must outweigh any exit distance, otherwise the
@@ -1170,6 +1187,19 @@ static bool verifyRoute3(const Level3 &L, const std::vector<int> &moves, int q,
 Bf3Result runBf3(const Level3 &L, const Opts3 &o, int q, const std::atomic<bool> *cancel) {
     Bf3Result res;
     auto plans = planLevel3(L, 16, o.nocoins);
+    if (o.swapA >= 0 && o.swapB >= 0) {
+        for (auto &pl : plans) {
+            int ia = -1, ib = -1;
+            for (size_t i = 0; i < pl.roomTrace.size(); i++) {
+                if (ia < 0 && pl.roomTrace[i] == o.swapA) ia = (int)i;
+                if (ib < 0 && pl.roomTrace[i] == o.swapB) ib = (int)i;
+            }
+            if (ia < 0 || ib < 0) continue;
+            std::swap(pl.roomTrace[ia], pl.roomTrace[ib]);
+            if (ia < (int)pl.collectCoins.size() && ib < (int)pl.collectCoins.size())
+                std::swap(pl.collectCoins[ia], pl.collectCoins[ib]);
+        }
+    }
     if (plans.empty()) return res;
     res.lb0 = plans.front().lbFrames;
 

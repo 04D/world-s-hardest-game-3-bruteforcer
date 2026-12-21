@@ -97,6 +97,12 @@ int main(int argc, char **argv) try {
         else if (a == "--plan" && i + 1 < argc) o.planIdx = std::stoi(argv[++i]);
         else if (a == "--candidates" && i + 1 < argc) o.maxCandidatePlans = std::stoi(argv[++i]);
         else if (a == "--exhaustive") o.exhaustive = true;
+        else if (a == "--anim-keys") o.animKeys = true;
+        else if (a == "--anim-room" && i + 1 < argc) o.animRoom = std::stoi(argv[++i]);
+        else if (a == "--swap-rooms" && i + 2 < argc) {
+            o.swapA = std::stoi(argv[++i]);
+            o.swapB = std::stoi(argv[++i]);
+        }
         else if (a == "--no-deaths") o.allowDeaths = false;
         else if (a == "--nocoins") o.nocoins = true;
         else if (a == "--path") showPath = true;
