@@ -162,7 +162,7 @@ package TWHG3_AG_fla
       
       internal function frame1() : *
       {
-         MovieClip(root).gotoAndStop(1);
+         MovieClip(root).stop();
          MovieClip(this).gotoAndStop(1);
          this.url_snubbyLand = new URLRequest("http://snubbyland.com");
          this.url_music = new URLRequest("https://snayk.bandcamp.com/album/gore-wing");
