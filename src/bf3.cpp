@@ -1196,8 +1196,39 @@ static bool verifyRoute3(const Level3 &L, const std::vector<int> &moves, int q,
                          bool allowDeaths, bool openGoldDoor, int &deaths) {
     State3 s;
     initState3(L, s);
-    for (int mv : moves) {
-        stepState3(L, s, mv, q, true, openGoldDoor);
+    bool trace = getenv("WHG3_EVENT_TRACE") != nullptr;
+    for (size_t fi = 0; fi < moves.size(); fi++) {
+        State3 before = s;
+        stepState3(L, s, moves[fi], q, true, openGoldDoor);
+        if (trace) {
+            std::printf("FRAME %zu move=%s room=%d bpx=%d bpy=%d px=%d py=%d coins=%d keys=%u check=%d:%d deaths=%d won=%d\n",
+                        fi, MOVE_NAMES[moves[fi]], s.room, before.px, before.py, s.px, s.py,
+                        s.coinCount, s.keysCollected, s.curCheckRoom, s.curCheckIdx, s.deaths,
+                        (int)s.won);
+            for (int w = 0; w < 13; w++) {
+                uint64_t diff = s.coinsCollected[w] & ~before.coinsCollected[w];
+                while (diff) {
+                    int b = __builtin_ctzll(diff);
+                    int gi = w * 64 + b;
+                    int local = -1;
+                    for (size_t ci = 0; ci < L.rooms[before.room].coins.size(); ci++)
+                        if (L.rooms[before.room].coins[ci].globalIdx == gi) local = (int)ci;
+                    std::printf("  EVENT coin id=%d global=%d\n", local, gi);
+                    diff &= diff - 1;
+                }
+            }
+            uint32_t kdiff = s.keysCollected & ~before.keysCollected;
+            while (kdiff) {
+                int b = __builtin_ctz(kdiff);
+                std::printf("  EVENT key id=%d\n", b);
+                kdiff &= kdiff - 1;
+            }
+            if (s.curCheckRoom != before.curCheckRoom || s.curCheckIdx != before.curCheckIdx)
+                std::printf("  EVENT checkpoint room=%d idx=%d\n", s.curCheckRoom, s.curCheckIdx);
+            if (s.deaths > before.deaths) std::printf("  EVENT death\n");
+            if (s.room != before.room) std::printf("  EVENT roomchange %d->%d\n", before.room, s.room);
+            if (s.won) std::printf("  EVENT wonLevel\n");
+        }
         if (!allowDeaths && s.deaths > 0) break;
         if (s.won) break;
     }
