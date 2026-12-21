@@ -8406,26 +8406,45 @@ package TWHG3_AG_fla
             return;
          }
          var toks:Array = s.split(/\s+/);
-         var frames:Array = [];
-         var i:int = 0;
-         while(i < toks.length)
+         var lengths:Array = [370,278,262,122,551,151,594,129,160];
+         var maps:Array = [["A",2],["B",2],["C",2],["B",2],["B",3],["B",2],["B",1],["B",2],["C",2]];
+         var starts:Array = [[150,301],[24,321],[24,321],[877,320],[484,61],[483,539],[484,539],[482,61],[24,277]];
+         var scenes:Array = [];
+         var pos:int = 0;
+         var si:int = 0;
+         while(si < lengths.length)
          {
-            var t:String = toks[i];
-            var arr:Array = [];
-            if(t != "-")
+            var scFrames:Array = [];
+            var k:int = 0;
+            while(k < lengths[si])
             {
-               var j:int = 0;
-               while(j < t.length)
+               var t:String = toks[pos + k];
+               var arr:Array = [];
+               if(t != "-")
                {
-                  arr.push(t.charAt(j));
-                  j++;
+                  var j:int = 0;
+                  while(j < t.length)
+                  {
+                     arr.push(t.charAt(j));
+                     j++;
+                  }
                }
+               var ev:Array = [];
+               if(si == lengths.length - 1 && k == lengths[si] - 1)
+               {
+                  ev.push({type:"wonLevel"});
+               }
+               var px:Number = k == 0 ? starts[si][0] : 0;
+               var py:Number = k == 0 ? starts[si][1] : 0;
+               scFrames.push({playerX:px,playerY:py,inputTexts:arr,events:ev});
+               k++;
             }
-            frames.push({playerX:150,playerY:301,inputTexts:arr,events:[]});
-            i++;
+            var sc:Object = {level:1,inMainGame:true,mapRow:maps[si][1],mapCol:maps[si][0],sceneTransition:(si == 0 ? "startLevel" : "switchMap"),locked:true,frames:scFrames};
+            scenes.push(sc);
+            pos += lengths[si];
+            si++;
          }
-         var sc:Object = {level:1,inMainGame:true,mapRow:2,mapCol:"A",sceneTransition:"startLevel",locked:true,frames:frames};
-         this.tasDataObject.data.scenes = [sc];
+         this.tasDataObject.data.scenes = scenes;
          this.tasDataObject.flush();
          this.scene = 0;
          this.loadScene(0,0);
