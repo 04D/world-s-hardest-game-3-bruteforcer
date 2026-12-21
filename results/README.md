@@ -29,10 +29,25 @@ Reproduce the Level 1 route:
 * `level1_b1key_base_keyfirst_partial.txt` - base room order with B1's optional
   key; the B1 leg did not finish in the tested time.
 
-## Level 1 world record gap
+## Level 1 current best
 
-World record: 2730 frames. The current verified route is 2962. The record uses
-cutscene movement:
+World record: 2730 frames. Best verified route here: **2756 frames, 1 death**,
+path `A2 -> B2 -> C2 -> B2 -> B3 -> B2 -> B1 -> B2 -> C2`
+(`level1_swap_free_2756.txt`, exact inputs included).
+
+The route uses `--swap-rooms 3 4 --anim-room 3` with `WHG3_ITEMCUT_FREE=1`:
+
+    WHG3_ITEMCUT_FREE=1 ./src/whg3bf bf whg3_data.dat 1 900x600 \
+        --plan 0 --max 12000 --beam 4096 --swap-rooms 3 4 --anim-room 3 --path
+
+The important model correction: key and gold-door pickup animations do **not**
+freeze the player. The player can move during the whole 70-frame invincible
+window. The old model froze movement after 10 frames, which is only 40 px at
+speed 4 and cannot reach B1's nearest checkpoint (about 75 px from the key).
+With the corrected window the C2 key clip, B1 key clip, and B1 last-coin gold
+clip all appear, saving 206 frames over the 2962 baseline.
+
+The record uses cutscene movement:
 
 * B1's key pickup starts the 70-frame invincibility window (10 movable frames).
   The record clips through enemies to a checkpoint.
