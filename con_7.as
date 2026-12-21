@@ -637,6 +637,13 @@ package TWHG3_AG_fla
       
       public function goToNextScene(transition:String = "none") : void
       {
+         if(this.customTasLevel1 && transition == "endLevel")
+         {
+            this.customTasLevel1 = false;
+            this.progressForwards = false;
+            this.tasMode = "write";
+            return;
+         }
          this.sceneTransition = transition;
          this.justProgressedScene = true;
          if(this.scene >= 0)
@@ -8416,9 +8423,13 @@ package TWHG3_AG_fla
          var sc:Object = {level:1,inMainGame:true,mapRow:2,mapCol:"A",sceneTransition:"startLevel",locked:true,frames:frames};
          this.tasDataObject.data.scenes = [sc];
          this.tasDataObject.flush();
-         this.tasMode = "play";
          this.scene = 0;
          this.loadScene(0,0);
+         this.tasMode = "read";
+         this.progressForwards = true;
+         this.progressBackwards = false;
+         this.gamePaused = false;
+         this.customTasLevel1 = true;
       }
       
       public function initText() : void
@@ -8650,6 +8661,9 @@ package TWHG3_AG_fla
          this.saveDataObject = SharedObject.getLocal("TWHG3");
          this.eventsObject = SharedObject.getLocal("TWHG3TAS_events");
          this.initTasData();
+         this.tasDataObject.data.scenes = new Array();
+         this.tasMode = "write";
+         this.customTasLevel1 = false;
          this.safeMode = true;
          this.tasAutoPlay = false;
          this.currentSceneFrame = 0;
