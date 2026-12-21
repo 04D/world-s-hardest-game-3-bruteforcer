@@ -24,6 +24,7 @@ package TWHG3_AG_fla
    [Embed(source="/_assets/assets.swf", symbol="symbol1069")]
    public dynamic class con_7 extends MovieClip
    {
+      
       public var g:MovieClip;
       
       public var player:MovieClip;
@@ -445,8 +446,12 @@ package TWHG3_AG_fla
       
       public function mainForwards() : void
       {
-         this.framesSinceHitEnemies++;
-         this.framesSinceSafe++;
+         var _loc1_:con_7 = this;
+         var _loc2_:Number = Number(_loc1_.framesSinceHitEnemies) + 1;
+         _loc1_.framesSinceHitEnemies = _loc2_;
+         _loc1_ = this;
+         _loc2_ = Number(_loc1_.framesSinceSafe) + 1;
+         _loc1_.framesSinceSafe = _loc2_;
          this.updateBars();
          this.calculateMovement();
          this.justProgressedScene = false;
@@ -463,7 +468,9 @@ package TWHG3_AG_fla
          this.checkLevelComplete();
          if(this.tasMode != "cutscene" && !this.justProgressedScene)
          {
-            this.currentSceneFrame++;
+            _loc1_ = this;
+            _loc2_ = Number(_loc1_.currentSceneFrame) + 1;
+            _loc1_.currentSceneFrame = _loc2_;
             this.createFrame();
          }
          this.hitEnemies();
@@ -499,7 +506,9 @@ package TWHG3_AG_fla
                this.currentSceneFrame = 0;
                break;
             }
-            this.scene--;
+            var _loc2_:con_7 = this;
+            var _loc3_:Number = Number(_loc2_.scene) - 1;
+            _loc2_.scene = _loc3_;
             this.currentSceneFrame += this.tasDataObject.data.scenes[this.scene].frames.length;
          }
          this.loadScene(this.scene,this.currentSceneFrame);
@@ -610,7 +619,9 @@ package TWHG3_AG_fla
             }
             else
             {
-               this.barDisplay++;
+               var _loc2_:con_7 = this;
+               var _loc3_:Number = Number(_loc2_.barDisplay) + 1;
+               _loc2_.barDisplay = _loc3_;
             }
          }
          else if(this.keyRisingEdge(Keyboard.MINUS))
@@ -621,7 +632,9 @@ package TWHG3_AG_fla
             }
             else
             {
-               this.barDisplay--;
+               _loc2_ = this;
+               _loc3_ = Number(_loc2_.barDisplay) - 1;
+               _loc2_.barDisplay = _loc3_;
             }
          }
          i = 0;
@@ -643,7 +656,9 @@ package TWHG3_AG_fla
          {
             this.tasDataObject.data.scenes[this.scene].locked = true;
          }
-         this.scene++;
+         var _loc2_:con_7 = this;
+         var _loc3_:Number = Number(_loc2_.scene) + 1;
+         _loc2_.scene = _loc3_;
          this.currentSceneFrame = 0;
          if(!this.tasDataObject.data.scenes[this.scene])
          {
@@ -725,8 +740,12 @@ package TWHG3_AG_fla
          {
             return;
          }
-         while(this.coinsMc["c" + i])
+         while(true)
          {
+            if(!this.coinsMc["c" + i])
+            {
+               break;
+            }
             this.coinsMc["c" + i].alpha = 1;
             i++;
          }
@@ -923,7 +942,9 @@ package TWHG3_AG_fla
             {
                this.simulateScene(G.scenes[this.scene],"game");
             }
-            this.scene++;
+            var _loc4_:con_7 = this;
+            var _loc5_:Number = Number(_loc4_.scene) + 1;
+            _loc4_.scene = _loc5_;
          }
          this.simulateScene(G.scenes[this.scene],"room",endFrame);
          this.updatePlayerColor();
@@ -965,14 +986,18 @@ package TWHG3_AG_fla
             this.skipTipDelay = this.skipTipDelay_total;
             if(this.level == 1 && this.curTip == "1b")
             {
-               this.skipTipDelay--;
+               var _loc4_:con_7 = this;
+               var _loc5_:Number = _loc4_.skipTipDelay - 1;
+               _loc4_.skipTipDelay = _loc5_;
             }
          }
          this.currentSceneFrame = 0;
          while(this.currentSceneFrame < end)
          {
             this.simulateFrame(S.frames[this.currentSceneFrame],mode,false);
-            this.currentSceneFrame++;
+            _loc4_ = this;
+            _loc5_ = Number(_loc4_.currentSceneFrame) + 1;
+            _loc4_.currentSceneFrame = _loc5_;
          }
          if(this.currentSceneFrame != S.frames.length)
          {
@@ -1018,7 +1043,9 @@ package TWHG3_AG_fla
             {
                this.mapCoins[this.level][this.mapCol_num][this.mapRow][E.id] = true;
                this.mapCoins_temp[this.level][this.mapCol_num][this.mapRow][E.id] = true;
-               this.coins++;
+               var _loc3_:con_7 = this;
+               var _loc4_:Number = _loc3_.coins + 1;
+               _loc3_.coins = _loc4_;
                if(mode == "room")
                {
                   this.coinsMc["c" + E.id].alpha -= this.itemFade;
@@ -1333,7 +1360,9 @@ package TWHG3_AG_fla
                   this.mapCoins[this.level][this.mapCol_num][this.mapRow][_loc2_] = true;
                   this.mapCoins_temp[this.level][this.mapCol_num][this.mapRow][_loc2_] = true;
                   this.coinsMc["c" + _loc2_].alpha -= this.itemFade;
-                  this.coins++;
+                  var _loc3_:con_7 = this;
+                  var _loc4_:Number = _loc3_.coins + 1;
+                  _loc3_.coins = _loc4_;
                   this.writeEvent("coin",_loc2_);
                   this.updateBars();
                }
@@ -1544,7 +1573,9 @@ package TWHG3_AG_fla
                x = this.player.x + this.hitAreaX + i * this.hitAreaDX;
                y = this.player.y + this.hitAreaY + j * this.hitAreaDY;
                this.hitAreaArray[i].push(this.enemies.hitTestPoint(x,y,true));
-               this.updateHitAreaRunCount++;
+               var _loc5_:con_7 = this;
+               var _loc6_:Number = Number(_loc5_.updateHitAreaRunCount) + 1;
+               _loc5_.updateHitAreaRunCount = _loc6_;
                j++;
             }
             i++;
@@ -2331,7 +2362,9 @@ package TWHG3_AG_fla
             {
                this.curTip = "1b";
                this.writeInputsAsText([]);
-               this.currentSceneFrame++;
+               var _loc2_:con_7 = this;
+               var _loc3_:Number = Number(_loc2_.currentSceneFrame) + 1;
+               _loc2_.currentSceneFrame = _loc3_;
                this.createFrame();
                this.writeFrameData();
                this.writeInputsAsText(["S"]);
@@ -2353,7 +2386,9 @@ package TWHG3_AG_fla
             {
                this.curTip = null;
                this.writeInputsAsText([]);
-               this.currentSceneFrame++;
+               _loc2_ = this;
+               _loc3_ = Number(_loc2_.currentSceneFrame) + 1;
+               _loc2_.currentSceneFrame = _loc3_;
                this.createFrame();
                this.writeFrameData();
                this.writeInputsAsText(["S"]);
@@ -2431,9 +2466,29 @@ package TWHG3_AG_fla
       public function updateBars() : *
       {
          var a:Array = null;
+         var p1:* = null;
+         var p2:* = null;
+         var p3:* = null;
+         var p4:* = null;
+         var p5:* = null;
+         var p6:* = null;
+         var p7:* = null;
+         var p8:* = null;
+         var p9:* = null;
+         var p10:* = null;
+         var p11:* = null;
+         var p12:* = null;
+         var p13:* = null;
+         var p14:* = null;
+         var p15:* = null;
+         var p16:* = null;
+         var p17:* = null;
+         var p18:* = null;
          var col1:String = null;
          var col2:String = null;
          var col3:String = null;
+         var i:Number = 0;
+         var str1:String = "";
          if(this.barDisplay == 0)
          {
             this.bars.levelText.text = "Level:  " + this.level;
@@ -2592,7 +2647,9 @@ package TWHG3_AG_fla
       {
          this.simulateWinLevel();
          this.writeEvent("wonLevel");
-         this.wonLevelTimer--;
+         var _loc2_:con_7 = this;
+         var _loc3_:Number = _loc2_.wonLevelTimer - 1;
+         _loc2_.wonLevelTimer = _loc3_;
          this.playSfx(this.sfx_win);
       }
       
@@ -2612,7 +2669,9 @@ package TWHG3_AG_fla
       
       public function nextLevel() : void
       {
-         this.level++;
+         var _loc1_:con_7 = this;
+         var _loc2_:Number = _loc1_.level + 1;
+         _loc1_.level = _loc2_;
          this.inMainGame = false;
          this.g.gotoAndStop("tip");
          if(this.level == 1)
@@ -2993,11 +3052,15 @@ package TWHG3_AG_fla
             }
             else if(this.getPlayerLocation() == "top")
             {
-               this.mapRow--;
+               var _loc4_:con_7 = this;
+               var _loc5_:Number = _loc4_.mapRow - 1;
+               _loc4_.mapRow = _loc5_;
             }
             else if(this.getPlayerLocation() == "bottom")
             {
-               this.mapRow++;
+               _loc4_ = this;
+               _loc5_ = _loc4_.mapRow + 1;
+               _loc4_.mapRow = _loc5_;
             }
             else if(this.getPlayerLocation() == "left")
             {
@@ -3622,7 +3685,9 @@ package TWHG3_AG_fla
                      this.mapCoins[this.level][this.mapCol_num][this.mapRow][_loc1_] = true;
                      this.mapCoins_temp[this.level][this.mapCol_num][this.mapRow][_loc1_] = true;
                      this.coinsMc["c" + _loc1_].alpha -= this.itemFade;
-                     this.coins++;
+                     var _loc4_:con_7 = this;
+                     var _loc5_:Number = _loc4_.coins + 1;
+                     _loc4_.coins = _loc5_;
                      _loc2_ = false;
                      _loc3_ = 0;
                      while(_loc3_ < this.maxChecks)
@@ -3806,7 +3871,9 @@ package TWHG3_AG_fla
                            if(!_loc6_)
                            {
                               this.mapCoins[_loc1_][_loc2_][_loc3_][_loc4_] = false;
-                              this.coins--;
+                              var _loc7_:con_7 = this;
+                              var _loc8_:Number = _loc7_.coins - 1;
+                              _loc7_.coins = _loc8_;
                            }
                         }
                         _loc4_++;
@@ -3965,7 +4032,9 @@ package TWHG3_AG_fla
       {
          if(!this.moveReady && this.player.alpha <= 0 && !this.doorOpenCutOn && !this.doorOpenCutOn_gold)
          {
-            this.deaths++;
+            var _loc1_:con_7 = this;
+            var _loc2_:Number = _loc1_.deaths + 1;
+            _loc1_.deaths = _loc2_;
             this.writeEvent("respawn");
             if(this.speechTimer < this.speechTimer_showAfterDie)
             {
@@ -4005,7 +4074,9 @@ package TWHG3_AG_fla
             }
             i++;
          }
-         this.deaths++;
+         var _loc3_:con_7 = this;
+         var _loc4_:Number = _loc3_.deaths + 1;
+         _loc3_.deaths = _loc4_;
          this.moveReady = true;
          this.justGotItem = false;
          this.playerFadingIn = true;
@@ -4093,7 +4164,9 @@ package TWHG3_AG_fla
       {
          if(this.creditsTimer > 0)
          {
-            this.creditsTimer--;
+            var _loc1_:con_7 = this;
+            var _loc2_:Number = _loc1_.creditsTimer - 1;
+            _loc1_.creditsTimer = _loc2_;
          }
          else if(!this.creditsFadeIn && !this.creditsFadeOut)
          {
@@ -4149,7 +4222,9 @@ package TWHG3_AG_fla
             {
                if(this.skipTipDelay > 0)
                {
-                  this.skipTipDelay--;
+                  var _loc1_:con_7 = this;
+                  var _loc2_:Number = _loc1_.skipTipDelay - 1;
+                  _loc1_.skipTipDelay = _loc2_;
                }
             }
             else if(!this.inMainGame)
@@ -4163,7 +4238,9 @@ package TWHG3_AG_fla
       {
          if(this.wonLevel && this.wonLevelTimer > 0)
          {
-            this.wonLevelTimer--;
+            var _loc1_:con_7 = this;
+            var _loc2_:Number = _loc1_.wonLevelTimer - 1;
+            _loc1_.wonLevelTimer = _loc2_;
          }
       }
       
@@ -4171,7 +4248,9 @@ package TWHG3_AG_fla
       {
          if(this.speechOn && this.speechTimer > 0)
          {
-            this.speechTimer--;
+            var _loc1_:con_7 = this;
+            var _loc2_:Number = _loc1_.speechTimer - 1;
+            _loc1_.speechTimer = _loc2_;
             if(this.speechBubblesOn && !this.doorOpenCutOn && !this.doorOpenCutOn_gold && this.speechTimer > this.speechTimer_min)
             {
                this.speechMc.alpha = this.speechAlpha;
@@ -4185,7 +4264,9 @@ package TWHG3_AG_fla
          }
          if(this.delayedSpeechOn && this.delayedSpeechTimer > 0)
          {
-            this.delayedSpeechTimer--;
+            _loc1_ = this;
+            _loc2_ = _loc1_.delayedSpeechTimer - 1;
+            _loc1_.delayedSpeechTimer = _loc2_;
          }
          else if(this.delayedSpeechOn && this.delayedSpeechTimer <= 0)
          {
@@ -4207,7 +4288,9 @@ package TWHG3_AG_fla
       {
          if(this.wonLevel && this.wonLevelTimer > 0)
          {
-            this.wonLevelTimer--;
+            var _loc1_:con_7 = this;
+            var _loc2_:Number = _loc1_.wonLevelTimer - 1;
+            _loc1_.wonLevelTimer = _loc2_;
          }
          else if(this.wonLevel && this.wonLevelTimer <= 0)
          {
@@ -4539,7 +4622,9 @@ package TWHG3_AG_fla
                   this.recoverEnemiesFrames();
                   this.invincible = false;
                }
-               this.doorOpenCutTimer--;
+               var _loc2_:con_7 = this;
+               var _loc3_:Number = _loc2_.doorOpenCutTimer - 1;
+               _loc2_.doorOpenCutTimer = _loc3_;
             }
             else if(this.doorOpenCutOn_gold)
             {
@@ -4595,7 +4680,9 @@ package TWHG3_AG_fla
                      _loc1_++;
                   }
                }
-               this.doorOpenCutTimer--;
+               _loc2_ = this;
+               _loc3_ = _loc2_.doorOpenCutTimer - 1;
+               _loc2_.doorOpenCutTimer = _loc3_;
             }
          }
       }
@@ -4671,7 +4758,9 @@ package TWHG3_AG_fla
          {
             this.framesSinceHitEnemies = 0;
             this.updateBars();
-            this.hitEnemiesRunCount++;
+            var _loc1_:con_7 = this;
+            var _loc2_:Number = Number(_loc1_.hitEnemiesRunCount) + 1;
+            _loc1_.hitEnemiesRunCount = _loc2_;
             if(this.playerTouchingEnemy())
             {
                this.writeEvent("death");
@@ -4681,7 +4770,9 @@ package TWHG3_AG_fla
             {
                this.framesSinceSafe = 0;
                this.updateBars();
-               this.safeCount++;
+               _loc1_ = this;
+               _loc2_ = Number(_loc1_.safeCount) + 1;
+               _loc1_.safeCount = _loc2_;
             }
          }
       }
@@ -5240,21 +5331,37 @@ package TWHG3_AG_fla
                this.getAbleMove();
                while(!this.aTR)
                {
-                  this.player.y++;
-                  this.speechMc.y++;
-                  this.player.x--;
-                  this.speechMc.x--;
+                  var _loc6_:MovieClip = this.player;
+                  var _loc7_:Number = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                   this.getAbleMove();
                }
-               this.player.y--;
-               this.speechMc.y--;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.y - 1;
+               _loc6_.y = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.y - 1;
+               _loc6_.y = _loc7_;
                this.getAbleMove();
                if(this.aT)
                {
                   this.skipFirstMove = true;
                }
-               this.player.x++;
-               this.speechMc.x++;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.x + 1;
+               _loc6_.x = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.x + 1;
+               _loc6_.x = _loc7_;
                this.getAbleMove();
                if(this.aR)
                {
@@ -5271,8 +5378,12 @@ package TWHG3_AG_fla
                   this.getAbleMove();
                   while(!this.aT)
                   {
-                     this.player.y++;
-                     this.speechMc.y++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
                }
@@ -5283,8 +5394,12 @@ package TWHG3_AG_fla
                   this.getAbleMove();
                   while(!this.aR)
                   {
-                     this.player.x--;
-                     this.speechMc.x--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
                }
@@ -5292,45 +5407,77 @@ package TWHG3_AG_fla
                {
                   while(this.wallTiles[this.pT][this.pRps] == 1)
                   {
-                     this.player.x--;
-                     this.speechMc.x--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                }
                else if(this.wallTiles[this.pT][this.pLps] == 1)
                {
                   while(this.wallTiles[this.pT][this.pLps] == 1)
                   {
-                     this.player.x++;
-                     this.speechMc.x++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                }
                if(this.wallTiles[this.pTps][this.pR] == 1)
                {
                   while(this.wallTiles[this.pTps][this.pR] == 1)
                   {
-                     this.player.y++;
-                     this.speechMc.y++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                }
                else if(this.wallTiles[this.pBps][this.pR] == 1)
                {
                   while(this.wallTiles[this.pBps][this.pR] == 1)
                   {
-                     this.player.y--;
-                     this.speechMc.y--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                }
             }
             else if(moveUp && moveLeft && this.aTL && !this.jBR && !((moveRight || moveDown) && (!this.aB || !this.aR)))
@@ -5357,21 +5504,37 @@ package TWHG3_AG_fla
                this.getAbleMove();
                while(!this.aTL)
                {
-                  this.player.y++;
-                  this.speechMc.y++;
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                   this.getAbleMove();
                }
-               this.player.y--;
-               this.speechMc.y--;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.y - 1;
+               _loc6_.y = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.y - 1;
+               _loc6_.y = _loc7_;
                this.getAbleMove();
                if(this.aT)
                {
                   this.skipFirstMove = true;
                }
-               this.player.x--;
-               this.speechMc.x--;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.x - 1;
+               _loc6_.x = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.x - 1;
+               _loc6_.x = _loc7_;
                this.getAbleMove();
                if(this.aL)
                {
@@ -5388,8 +5551,12 @@ package TWHG3_AG_fla
                   this.getAbleMove();
                   while(!this.aT)
                   {
-                     this.player.y++;
-                     this.speechMc.y++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
                }
@@ -5400,8 +5567,12 @@ package TWHG3_AG_fla
                   this.getAbleMove();
                   while(!this.aR)
                   {
-                     this.player.x++;
-                     this.speechMc.x++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
                }
@@ -5409,45 +5580,77 @@ package TWHG3_AG_fla
                {
                   while(this.wallTiles[this.pT][this.pRps] == 1)
                   {
-                     this.player.x--;
-                     this.speechMc.x--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                }
                else if(this.wallTiles[this.pT][this.pLps] == 1)
                {
                   while(this.wallTiles[this.pT][this.pLps] == 1)
                   {
-                     this.player.x++;
-                     this.speechMc.x++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                }
                if(this.wallTiles[this.pTps][this.pL] == 1)
                {
                   while(this.wallTiles[this.pTps][this.pL] == 1)
                   {
-                     this.player.y++;
-                     this.speechMc.y++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                }
                else if(this.wallTiles[this.pBps][this.pL] == 1)
                {
                   while(this.wallTiles[this.pBps][this.pL] == 1)
                   {
-                     this.player.y--;
-                     this.speechMc.y--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                }
             }
             else if(moveDown && moveRight && this.aBR && !this.jTL && !((moveLeft || moveUp) && (!this.aT || !this.aL)))
@@ -5474,21 +5677,37 @@ package TWHG3_AG_fla
                this.getAbleMove();
                while(!this.aBR)
                {
-                  this.player.y--;
-                  this.speechMc.y--;
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                   this.getAbleMove();
                }
-               this.player.y++;
-               this.speechMc.y++;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.y + 1;
+               _loc6_.y = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.y + 1;
+               _loc6_.y = _loc7_;
                this.getAbleMove();
                if(this.aB)
                {
                   this.skipFirstMove = true;
                }
-               this.player.x++;
-               this.speechMc.x++;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.x + 1;
+               _loc6_.x = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.x + 1;
+               _loc6_.x = _loc7_;
                this.getAbleMove();
                if(this.aR)
                {
@@ -5505,8 +5724,12 @@ package TWHG3_AG_fla
                   this.getAbleMove();
                   while(!this.aB)
                   {
-                     this.player.y--;
-                     this.speechMc.y--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
                }
@@ -5517,8 +5740,12 @@ package TWHG3_AG_fla
                   this.getAbleMove();
                   while(!this.aR)
                   {
-                     this.player.x--;
-                     this.speechMc.x--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
                }
@@ -5526,45 +5753,77 @@ package TWHG3_AG_fla
                {
                   while(this.wallTiles[this.pB][this.pRps] == 1)
                   {
-                     this.player.x--;
-                     this.speechMc.x--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                }
                else if(this.wallTiles[this.pB][this.pLps] == 1)
                {
                   while(this.wallTiles[this.pB][this.pLps] == 1)
                   {
-                     this.player.x++;
-                     this.speechMc.x++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                }
                if(this.wallTiles[this.pTps][this.pR] == 1)
                {
                   while(this.wallTiles[this.pTps][this.pR] == 1)
                   {
-                     this.player.y++;
-                     this.speechMc.y++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                }
                else if(this.wallTiles[this.pBps][this.pR] == 1)
                {
                   while(this.wallTiles[this.pBps][this.pR] == 1)
                   {
-                     this.player.y--;
-                     this.speechMc.y--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                }
             }
             else if(moveDown && moveLeft && this.aBL && !this.jTR && !((moveRight || moveUp) && (!this.aT || !this.aR)))
@@ -5591,21 +5850,37 @@ package TWHG3_AG_fla
                this.getAbleMove();
                while(!this.aBL)
                {
-                  this.player.y--;
-                  this.speechMc.y--;
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                   this.getAbleMove();
                }
-               this.player.y++;
-               this.speechMc.y++;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.y + 1;
+               _loc6_.y = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.y + 1;
+               _loc6_.y = _loc7_;
                this.getAbleMove();
                if(this.aB)
                {
                   this.skipFirstMove = true;
                }
-               this.player.x--;
-               this.speechMc.x--;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.x - 1;
+               _loc6_.x = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.x - 1;
+               _loc6_.x = _loc7_;
                this.getAbleMove();
                if(this.aL)
                {
@@ -5622,8 +5897,12 @@ package TWHG3_AG_fla
                   this.getAbleMove();
                   while(!this.aB)
                   {
-                     this.player.y--;
-                     this.speechMc.y--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
                }
@@ -5634,8 +5913,12 @@ package TWHG3_AG_fla
                   this.getAbleMove();
                   while(!this.aL)
                   {
-                     this.player.x++;
-                     this.speechMc.x++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
                }
@@ -5643,45 +5926,77 @@ package TWHG3_AG_fla
                {
                   while(this.wallTiles[this.pB][this.pRps] == 1)
                   {
-                     this.player.x--;
-                     this.speechMc.x--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                }
                else if(this.wallTiles[this.pB][this.pLps] == 1)
                {
                   while(this.wallTiles[this.pB][this.pLps] == 1)
                   {
-                     this.player.x++;
-                     this.speechMc.x++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                }
                if(this.wallTiles[this.pTps][this.pL] == 1)
                {
                   while(this.wallTiles[this.pTps][this.pL] == 1)
                   {
-                     this.player.y++;
-                     this.speechMc.y++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                }
                else if(this.wallTiles[this.pBps][this.pL] == 1)
                {
                   while(this.wallTiles[this.pBps][this.pL] == 1)
                   {
-                     this.player.y--;
-                     this.speechMc.y--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                }
             }
             else if(moveUp && this.aT)
@@ -5695,39 +6010,67 @@ package TWHG3_AG_fla
                this.getAbleMove();
                while(!this.aT)
                {
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                   this.getAbleMove();
                }
-               this.player.y--;
-               this.speechMc.y--;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.y - 1;
+               _loc6_.y = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.y - 1;
+               _loc6_.y = _loc7_;
                this.getAbleMove();
                if(this.aT)
                {
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                }
                if(this.wallTiles[this.pT][this.pRps] == 1)
                {
                   while(this.wallTiles[this.pT][this.pRps] == 1)
                   {
-                     this.player.x--;
-                     this.speechMc.x--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                }
                else if(this.wallTiles[this.pT][this.pLps] == 1)
                {
                   while(this.wallTiles[this.pT][this.pLps] == 1)
                   {
-                     this.player.x++;
-                     this.speechMc.x++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                }
             }
             else if(moveDown && this.aB && !(moveUp && !this.aT))
@@ -5741,39 +6084,67 @@ package TWHG3_AG_fla
                this.getAbleMove();
                while(!this.aB)
                {
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                   this.getAbleMove();
                }
-               this.player.y++;
-               this.speechMc.y++;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.y + 1;
+               _loc6_.y = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.y + 1;
+               _loc6_.y = _loc7_;
                this.getAbleMove();
                if(this.aB)
                {
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                }
                if(this.wallTiles[this.pB][this.pRps] == 1)
                {
                   while(this.wallTiles[this.pB][this.pRps] == 1)
                   {
-                     this.player.x--;
-                     this.speechMc.x--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x - 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                }
                else if(this.wallTiles[this.pB][this.pLps] == 1)
                {
                   while(this.wallTiles[this.pB][this.pLps] == 1)
                   {
-                     this.player.x++;
-                     this.speechMc.x++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.x + 1;
+                     _loc6_.x = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                }
             }
             else if(moveRight && this.aR)
@@ -5787,39 +6158,67 @@ package TWHG3_AG_fla
                this.getAbleMove();
                while(!this.aR)
                {
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                   this.getAbleMove();
                }
-               this.player.x++;
-               this.speechMc.x++;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.x + 1;
+               _loc6_.x = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.x + 1;
+               _loc6_.x = _loc7_;
                this.getAbleMove();
                if(this.aR)
                {
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                }
                if(this.wallTiles[this.pTps][this.pR] == 1)
                {
                   while(this.wallTiles[this.pTps][this.pR] == 1)
                   {
-                     this.player.y++;
-                     this.speechMc.y++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                }
                else if(this.wallTiles[this.pBps][this.pR] == 1)
                {
                   while(this.wallTiles[this.pBps][this.pR] == 1)
                   {
-                     this.player.y--;
-                     this.speechMc.y--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                }
             }
             else if(moveLeft && this.aL && !(moveRight && !this.aR))
@@ -5833,39 +6232,67 @@ package TWHG3_AG_fla
                this.getAbleMove();
                while(!this.aL)
                {
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                   this.getAbleMove();
                }
-               this.player.x--;
-               this.speechMc.x--;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.x - 1;
+               _loc6_.x = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.x - 1;
+               _loc6_.x = _loc7_;
                this.getAbleMove();
                if(this.aL)
                {
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                }
                if(this.wallTiles[this.pTps][this.pL] == 1)
                {
                   while(this.wallTiles[this.pTps][this.pL] == 1)
                   {
-                     this.player.y++;
-                     this.speechMc.y++;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y + 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                }
                else if(this.wallTiles[this.pBps][this.pL] == 1)
                {
                   while(this.wallTiles[this.pBps][this.pL] == 1)
                   {
-                     this.player.y--;
-                     this.speechMc.y--;
+                     _loc6_ = this.player;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
+                     _loc6_ = this.speechMc;
+                     _loc7_ = _loc6_.y - 1;
+                     _loc6_.y = _loc7_;
                      this.getAbleMove();
                   }
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                }
             }
             else if(moveUp)
@@ -5951,41 +6378,73 @@ package TWHG3_AG_fla
             {
                while(this.getPlayerLocation() == "top")
                {
-                  this.player.y++;
-                  this.speechMc.y++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y + 1;
+                  _loc6_.y = _loc7_;
                }
-               this.player.y--;
-               this.speechMc.y--;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.y - 1;
+               _loc6_.y = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.y - 1;
+               _loc6_.y = _loc7_;
             }
             if(this.getPlayerLocation() == "bottom")
             {
                while(this.getPlayerLocation() == "bottom")
                {
-                  this.player.y--;
-                  this.speechMc.y--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.y - 1;
+                  _loc6_.y = _loc7_;
                }
-               this.player.y++;
-               this.speechMc.y++;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.y + 1;
+               _loc6_.y = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.y + 1;
+               _loc6_.y = _loc7_;
             }
             if(this.getPlayerLocation() == "right")
             {
                while(this.getPlayerLocation() == "right")
                {
-                  this.player.x--;
-                  this.speechMc.x--;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x - 1;
+                  _loc6_.x = _loc7_;
                }
-               this.player.x++;
-               this.speechMc.x++;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.x + 1;
+               _loc6_.x = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.x + 1;
+               _loc6_.x = _loc7_;
             }
             if(this.getPlayerLocation() == "left")
             {
                while(this.getPlayerLocation() == "left")
                {
-                  this.player.x++;
-                  this.speechMc.x++;
+                  _loc6_ = this.player;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
+                  _loc6_ = this.speechMc;
+                  _loc7_ = _loc6_.x + 1;
+                  _loc6_.x = _loc7_;
                }
-               this.player.x--;
-               this.speechMc.x--;
+               _loc6_ = this.player;
+               _loc7_ = _loc6_.x - 1;
+               _loc6_.x = _loc7_;
+               _loc6_ = this.speechMc;
+               _loc7_ = _loc6_.x - 1;
+               _loc6_.x = _loc7_;
             }
          }
       }
@@ -6063,7 +6522,9 @@ package TWHG3_AG_fla
          }
          if(this.menuHotkeyDelay > 0)
          {
-            this.menuHotkeyDelay--;
+            var _loc1_:con_7 = this;
+            var _loc2_:Number = _loc1_.menuHotkeyDelay - 1;
+            _loc1_.menuHotkeyDelay = _loc2_;
          }
       }
       
@@ -6117,7 +6578,9 @@ package TWHG3_AG_fla
             }
             if(this.skipTipDelay > 0)
             {
-               this.skipTipDelay--;
+               var _loc2_:con_7 = this;
+               var _loc3_:Number = _loc2_.skipTipDelay - 1;
+               _loc2_.skipTipDelay = _loc3_;
             }
          }
          else if(progressTip && this.g.tip)
@@ -7800,7 +8263,9 @@ package TWHG3_AG_fla
             this.tasDataObject.flush();
             while(this.scene > this.tasDataObject.data.scenes.length - 1)
             {
-               this.scene--;
+               var _loc1_:con_7 = this;
+               var _loc2_:Number = Number(_loc1_.scene) - 1;
+               _loc1_.scene = _loc2_;
             }
             this.currentSceneFrame = 0;
             this.loadScene(this.scene,this.currentSceneFrame);
@@ -7939,7 +8404,9 @@ package TWHG3_AG_fla
          {
             if(!this.gamePaused && !this.finalCutscene_paused)
             {
-               this.finalCutscene_timer++;
+               var _loc1_:con_7 = this;
+               var _loc2_:Number = _loc1_.finalCutscene_timer + 1;
+               _loc1_.finalCutscene_timer = _loc2_;
             }
             if(this.g.leaveCut && this.player.hitTestObject(this.g.leaveCut) && this.finalCutscene_paused)
             {
@@ -8323,15 +8790,17 @@ package TWHG3_AG_fla
       public function resizeDebugTextfields() : void
       {
          this.tformat.debug.size = 10;
+         var spacing:* = 12;
+         var marginWidth:* = 83;
          this.debugLineCount = 40;
          this.tfield.debug.left = [];
          this.tfield.debug.right = [];
          var i:* = 0;
          while(i < this.debugLineCount)
          {
-            this.tfield.debug.left.push(this.createTextfield(-83,i * 12,83 + 10,12 * 2));
+            this.tfield.debug.left.push(this.createTextfield(-marginWidth,i * spacing,marginWidth + 10,spacing * 2));
             this.tfield.debug.left[i].defaultTextFormat = this.tformat.debug;
-            this.tfield.debug.right.push(this.createTextfield(900 - 10,i * 12,83 + 20,12 * 2));
+            this.tfield.debug.right.push(this.createTextfield(900 - 10,i * spacing,marginWidth + 20,spacing * 2));
             this.tfield.debug.right[i].defaultTextFormat = this.tformat.debug;
             i++;
          }
@@ -8529,7 +8998,9 @@ package TWHG3_AG_fla
       
       public function updateDebug() : void
       {
-         this.framesSinceLaunch++;
+         var _loc1_:con_7 = this;
+         var _loc2_:Number = Number(_loc1_.framesSinceLaunch) + 1;
+         _loc1_.framesSinceLaunch = _loc2_;
          this.updateDebugText();
       }
       
