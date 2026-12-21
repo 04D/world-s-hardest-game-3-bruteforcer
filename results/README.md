@@ -24,6 +24,10 @@ Reproduce the Level 1 route:
   no route within 12000 frames.
 * `level1_b1key_lastcoin_no_route.txt` - B3 before B1, B1 key + last coin;
   no route within 12000 frames (48.7M states).
+* `level1_b1key_lastcoin_keyfirst_no_route.txt` - same, with the key collected
+  before the checkpoint; still no route.
+* `level1_b1key_base_keyfirst_partial.txt` - base room order with B1's optional
+  key; the B1 leg did not finish in the tested time.
 
 ## Level 1 world record gap
 

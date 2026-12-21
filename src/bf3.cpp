@@ -786,7 +786,25 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
         bool needCheck = !isLastSeg && !R.checks.empty() && cur.curCheckRoom != seg.room;
         std::vector<int> checkDist;
         if (needCheck) {
-            const Box &cb = R.checks[0];
+            // Aim at the checkpoint nearest the next key: that is the one the key
+            // cutscene's movable invincible frames can reach.
+            int bestCi = 0;
+            double bestD = 1e18;
+            int kx = 450, ky2 = 300;
+            for (const auto &ky : R.keys) {
+                if (!((seg.keysInRoom >> ky.keyIdx) & 1u)) continue;
+                if ((cur.keysCollected >> ky.keyIdx) & 1u) continue;
+                kx = (ky.hit.x0 + ky.hit.x1) / 40;
+                ky2 = (ky.hit.y0 + ky.hit.y1) / 40;
+                break;
+            }
+            for (size_t ci = 0; ci < R.checks.size(); ci++) {
+                const Box &cb = R.checks[ci];
+                int ccx = (cb.x0 + cb.x1) / 40, ccy = (cb.y0 + cb.y1) / 40;
+                double d = std::abs(ccx - kx) + std::abs(ccy - ky2);
+                if (d < bestD) { bestD = d; bestCi = (int)ci; }
+            }
+            const Box &cb = R.checks[bestCi];
             int ccx = (cb.x0 + cb.x1) / 40, ccy = (cb.y0 + cb.y1) / 40;
             checkDist = makeField({{ccx, ccy}}, cur.keysCollected, curAllCoins, false);
         }
@@ -802,10 +820,6 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
         };
 
         auto segHeuristic = [&](const State3 &s) -> double {
-            if (needCheck && s.curCheckRoom != seg.room) {
-                double d = checkDist.empty() ? 1e9 : fieldAt(checkDist, s.px, s.py);
-                if (d < 2000.0) return 3000.0 + d;
-            }
             double h = 0.0;
             double bestCoin = 1e9, bestKey = 1e9;
 
@@ -850,6 +864,13 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
                     bestKey = (nextKeyKi < (int)keyDist.size() && !keyDist[nextKeyKi].empty())
                         ? fieldAt(keyDist[nextKeyKi], s.px, s.py)
                         : (double)(std::abs(s.px - kx) + std::abs(s.py - kyPos));
+            }
+
+            // After the key is picked up, aim at the checkpoint nearest it: the key
+            // cutscene's movable invincible frames are the window that reaches it.
+            if (needCheck && s.curCheckRoom != seg.room && remKeys == 0) {
+                double d = checkDist.empty() ? 1e9 : fieldAt(checkDist, s.px, s.py);
+                if (d < 2000.0) return 3000.0 + d;
             }
 
             // One uncollected objective must outweigh any exit distance, otherwise the
