@@ -1,8 +1,9 @@
 # whgbf — World's Hardest Game 1 and 2 bruteforcer with exact Flash resolution simulation
 
 **World's Hardest Game 2** (the TAS mod, with LOW/HIGH quality switching) is covered in
-[README_WHG2.md](README_WHG2.md), and **World's Hardest Game 2.1** (60 levels and the tutorial) in
-[README_WHG21.md](README_WHG21.md). Everything below is about World's Hardest Game 1.
+[README_WHG2.md](README_WHG2.md), **World's Hardest Game 2.1** (60 levels and the tutorial) in
+[README_WHG21.md](README_WHG21.md), and **World's Hardest Game 3** (the multi-room game) in
+[README_WHG3.md](README_WHG3.md). Everything below is about World's Hardest Game 1.
 
 This is a C++ rewrite of `whg1_level_bruteforce_v4.2`. Wall and enemy collisions are computed the way
 Flash Player 11.4 (WIN 11,4,402,287 projector, quality HIGH) computes them at any window size. That
@@ -37,6 +38,7 @@ Keep `whgbf_gui.exe`, `whg_data.dat`, `whg2_data.dat` and `whg21_data.dat` in th
 ## Build
 
     ./build.sh          # g++ -O2 -ffp-contract=off -std=c++17 flash.cpp level.cpp bf.cpp whg2.cpp bf2.cpp main.cpp -o whgbf -pthread
+    ./build3.sh         # the WHG3 tool: flash.cpp level.cpp whg2.cpp whg3.cpp bf3.cpp main3.cpp -o whg3bf -pthread
 
 `whgbf.exe` is the command-line Windows build and `whgbf_gui.exe` is the app (MinGW, static, no install). It gives identical output to the Linux
 build. To build it yourself:

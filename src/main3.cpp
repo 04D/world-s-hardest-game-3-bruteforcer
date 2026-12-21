@@ -17,6 +17,8 @@ static void usage() {
         "       whg3bf bf   <whg3_data.dat> <level> [WxH] [--max N] [--beam N] [--plan N]\n"
         "                                       [--candidates N] [--exhaustive] [--no-deaths]\n"
         "                                       [--nocoins] [--path] [--quiet]\n"
+        "                                       [--start-job N] [--max-jobs N]\n"
+        "                                       [--state-in FILE] [--state-out FILE]\n"
         "       whg3bf info <whg3_data.dat> <level> [WxH]\n");
     std::exit(2);
 }
@@ -61,8 +63,8 @@ int main(int argc, char **argv) try {
         if (B.frame < 0) {
             std::printf("\nNo route found within %d frames (states=%ld).\n", o.maxT, B.states);
         } else {
-            std::printf("\nFOUND! Level %d %dx%d: frame %d (states=%ld, path=%s)\n",
-                        level, W, H, B.frame, B.states, B.roomPath.c_str());
+            std::printf("\nFOUND! Level %d %dx%d: frame %d (states=%ld, verified=%d, path=%s)\n",
+                        level, W, H, B.frame, B.states, (int)B.verified, B.roomPath.c_str());
             std::printf("Inputs: %s\n", B.inputs.c_str());
         }
         std::printf("\nPress Enter to exit...");
@@ -95,11 +97,29 @@ int main(int argc, char **argv) try {
         else if (a == "--plan" && i + 1 < argc) o.planIdx = std::stoi(argv[++i]);
         else if (a == "--candidates" && i + 1 < argc) o.maxCandidatePlans = std::stoi(argv[++i]);
         else if (a == "--exhaustive") o.exhaustive = true;
+        else if (a == "--anim-keys") o.animKeys = true;
+        else if (a == "--anim-room" && i + 1 < argc) o.animRoom = std::stoi(argv[++i]);
+        else if (a == "--swap-rooms" && i + 2 < argc) {
+            o.swapA = std::stoi(argv[++i]);
+            o.swapB = std::stoi(argv[++i]);
+        }
         else if (a == "--no-deaths") o.allowDeaths = false;
         else if (a == "--nocoins") o.nocoins = true;
         else if (a == "--path") showPath = true;
         else if (a == "--room" && i + 1 < argc) mapRoom = std::stoi(argv[++i]);
         else if (a == "--keys" && i + 1 < argc) mapKeys = (uint32_t)std::stoul(argv[++i]);
+        else if (a == "--start-job" && i + 1 < argc) o.startJob = std::stoi(argv[++i]);
+        else if (a == "--max-jobs" && i + 1 < argc) o.maxJobs = std::stoi(argv[++i]);
+        else if (a == "--state-out" && i + 1 < argc) o.stateOut = argv[++i];
+        else if (a == "--state-in" && i + 1 < argc) {
+            FILE *sf = std::fopen(argv[++i], "rb");
+            if (!sf || std::fread(&o.startState, sizeof(o.startState), 1, sf) != 1) {
+                std::fprintf(stderr, "error: cannot read state file\n");
+                return 1;
+            }
+            std::fclose(sf);
+            o.hasStartState = true;
+        }
         else if (a == "--quiet") o.quiet = true;
         else usage();
     }
@@ -112,14 +132,23 @@ int main(int argc, char **argv) try {
                     level, W, H, L.rooms.size(), L.totalCoins, L.totalKeys,
                     L.rooms[L.startRoom].col.c_str(), L.rooms[L.startRoom].row,
                     L.rooms[L.finishRoom].col.c_str(), L.rooms[L.finishRoom].row, L.finishCheck);
+        if (L.finishRoom2 >= 0)
+            std::printf("  second finish: %s%d (c%d)\n",
+                        L.rooms[L.finishRoom2].col.c_str(), L.rooms[L.finishRoom2].row, L.finishCheck2);
+        for (const auto &e : L.entrances)
+            std::printf("  entrance: %s%d c%d -> %s%d c%d\n",
+                        L.rooms[e.fromRoom].col.c_str(), L.rooms[e.fromRoom].row, e.fromCheck,
+                        L.rooms[e.toRoom].col.c_str(), L.rooms[e.toRoom].row, e.toCheck);
         for (size_t i = 0; i < L.rooms.size(); i++) {
             const auto &r = L.rooms[i];
             std::printf("  room %2zu (%s%d): %zu coins, %zu keys, %zu doors, %zu checks\n",
                         i, r.col.c_str(), r.row, r.coins.size(), r.keys.size(), r.doors.size(), r.checks.size());
             if (mapRoom == (int)i) {
                 for (const auto &c : r.coins)
-                    std::printf("    coin %d: (%d,%d)\n", c.globalIdx,
-                                (c.hit.x0 + c.hit.x1) / 40, (c.hit.y0 + c.hit.y1) / 40);
+                    std::printf("    coin %d: (%d,%d) raw hit=[%ld..%ld, %ld..%ld] outer=[%ld..%ld, %ld..%ld]\n", c.globalIdx,
+                                (c.hit.x0 + c.hit.x1) / 40, (c.hit.y0 + c.hit.y1) / 40,
+                                c.hit.x0, c.hit.x1, c.hit.y0, c.hit.y1,
+                                c.outer.x0, c.outer.x1, c.outer.y0, c.outer.y1);
                 for (const auto &k : r.keys)
                     std::printf("    key %d: (%d,%d) door=%s%d\n", k.keyIdx,
                                 (k.hit.x0 + k.hit.x1) / 40, (k.hit.y0 + k.hit.y1) / 40,
@@ -127,6 +156,26 @@ int main(int argc, char **argv) try {
                                     ? L.rooms[L.keyDefs[k.keyIdx].doorRoom].col.c_str() : "?",
                                 L.keyDefs[k.keyIdx].doorRoom >= 0
                                     ? L.rooms[L.keyDefs[k.keyIdx].doorRoom].row : -1);
+                for (const auto &d : r.doors) {
+                    int r0 = 99, r1 = -1, c0 = 99, c1 = -1, n = 0;
+                    for (int rr = 0; rr < 24; rr++)
+                        for (int cc = 0; cc < 36; cc++)
+                            if (d.closedMask[rr][cc]) {
+                                n++;
+                                r0 = std::min(r0, rr); r1 = std::max(r1, rr);
+                                c0 = std::min(c0, cc); c1 = std::max(c1, cc);
+                            }
+                    std::printf("    door %s: key=%d openFrame=%d tiles=%d bbox=r%d..%d,c%d..%d\n",
+                                d.name.c_str(), d.keyIdx, d.openFrame, n, r0, r1, c0, c1);
+                }
+                for (size_t ci = 0; ci < r.checks.size(); ci++) {
+                    const Box &c = r.checks[ci];
+                    std::printf("    check %zu: screen=(%ld,%ld) raw=[%ld..%ld, %ld..%ld] spawn=(%d,%d)\n",
+                                ci, (c.x0 + c.x1) / 40, (c.y0 + c.y1) / 40,
+                                c.x0, c.x1, c.y0, c.y1,
+                                ci < r.spawns.size() ? r.spawns[ci].first : -1,
+                                ci < r.spawns.size() ? r.spawns[ci].second : -1);
+                }
             }
         }
         return 0;
@@ -155,8 +204,8 @@ int main(int argc, char **argv) try {
             std::printf("Level %d %dx%d: no route within --max %d (lb=%d, states=%ld)\n",
                         level, W, H, o.maxT, B.lb0, B.states);
         } else {
-            std::printf("Level %d %dx%d: frame %d  (lb=%d, states=%ld, deaths=%d, path=%s)\n",
-                        level, W, H, B.frame, B.lb0, B.states, B.deaths, B.roomPath.c_str());
+            std::printf("Level %d %dx%d: frame %d  (lb=%d, states=%ld, deaths=%d, verified=%d, path=%s)\n",
+                        level, W, H, B.frame, B.lb0, B.states, B.deaths, (int)B.verified, B.roomPath.c_str());
             if (showPath) {
                 std::printf("  inputs: %s\n", B.inputs.c_str());
                 for (const auto &job : B.jobs)

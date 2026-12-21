@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace whg {
@@ -52,6 +53,7 @@ struct Room3 {
     mutable std::vector<Level::EState> stateCache;
     mutable std::map<std::pair<int, Level::EKey>, std::shared_ptr<const std::vector<Edge>>> edgeCache;
     mutable std::map<std::pair<int, int>, std::vector<ShapeInst>> enemyFrameCache; // (q, t) -> ShapeInsts
+    mutable std::unordered_map<uint64_t, uint8_t> enemyHitCache; // (t,q,px,py) -> hit, bounded
 };
 
 struct Level3 {
@@ -119,6 +121,7 @@ struct State3 {
     int invincibleLeft = 0;   // >0 while invincible (includes 10f pre-cut window + cutscene)
     int preCutLeft = 0;       // >0 during 10-frame movable invincible window before cutscene freeze
     int enemyFrame = 1;       // current enemy frame in current room (1-based)
+    int deaths = 0;           // deaths taken so far (reporting only; not part of the search hash)
     bool won = false;
 
     bool hasCoin(int i) const { return (coinsCollected[i >> 6] >> (i & 63)) & 1ULL; }
@@ -135,6 +138,8 @@ void movePlayer3(const uint8_t wallTiles[24][36], int input, int &px, int &py,
                  bool &jTR, bool &jTL, bool &jBR, bool &jBL);
 
 void initState3(const Level3 &L, State3 &s);
-void stepState3(const Level3 &L, State3 &s, int input, int q = 1, bool allowDeaths = true);
+void nudgeArrival(const Level3 &L, State3 &s);
+void stepState3(const Level3 &L, State3 &s, int input, int q = 1, bool allowDeaths = true,
+                bool openGoldDoor = false);
 
 } // namespace whg

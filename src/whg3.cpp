@@ -201,6 +201,8 @@ void Level3::init(const SwfData &d, int level, int W, int H) {
         std::map<int, std::pair<int, int>> spns;
 
         for (const LevelObj &o : objs) {
+            if (getenv("WHG3_OBJ_TRACE"))
+                std::printf("  room %s%d obj '%s'\n", rm.col.c_str(), rm.row, o.name.c_str());
             if (o.name == "walls") {
                 std::vector<ShapeInst> staticShapes;
                 struct RawDoor { std::string name; int ch; int openFr; int m[6]; };
@@ -420,6 +422,15 @@ void Level3::buildWallTiles(int roomIdx, uint32_t keyMask, bool allCoins, uint8_
 bool Level3::enemyHit(int roomIdx, int q, int t, int px, int py) const {
     const Room3 &R = rooms[roomIdx];
     if (!R.enemyChar) return false;
+
+    // Positions repeat heavily across beam states; the hit depends only on the room,
+    // quality, enemy frame and position, so memoize it. Clear in bulk to bound memory.
+    uint64_t key = ((uint64_t)(uint32_t)t << 41) | ((uint64_t)(q & 1) << 40) |
+                   ((uint64_t)(uint32_t)px << 20) | (uint64_t)(uint32_t)py;
+    auto hcIt = R.enemyHitCache.find(key);
+    if (hcIt != R.enemyHitCache.end()) return hcIt->second != 0;
+    if (R.enemyHitCache.size() > 2000000) R.enemyHitCache.clear();
+
     Quality save = g_q;
     useQuality(q);
 
@@ -468,6 +479,7 @@ bool Level3::enemyHit(int roomIdx, int q, int t, int px, int py) const {
         }
         if (hit) break;
     }
+    R.enemyHitCache[key] = hit ? 1 : 0;
     g_q = save;
     return hit;
 }
@@ -652,17 +664,46 @@ void initState3(const Level3 &L, State3 &s) {
     s.curCheckIdx = 0;
     s.px = L.rooms[s.room].spawns[0].first;
     s.py = L.rooms[s.room].spawns[0].second;
+    nudgeArrival(L, s);
     s.moveReady = true;
     s.enemyFrame = 1;
 }
 
-void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths) {
+// Room edges are wall tiles in the map. A transition places the player on the
+// opposite edge, which can leave the whole player box inside the border wall.
+// Walk toward the room centre until at least one move is possible.
+void nudgeArrival(const Level3 &L, State3 &s) {
+    int ox = s.px, oy = s.py;
+    uint8_t wt[24][36];
+    L.buildWallTiles(s.room, s.keysCollected, s.coinCount == L.totalCoins, wt);
+    const int cx = 450, cy = 300;
+    Bounds3 b;
+    auto canEnter = [&]() {
+        bool vert = (s.py < cy) ? b.aB : (s.py > cy ? b.aT : (b.aT || b.aB));
+        bool horiz = (s.px < cx) ? b.aR : (s.px > cx ? b.aL : (b.aL || b.aR));
+        return vert || horiz;
+    };
+    computeAbleMove(wt, s.px, s.py, b);
+    if (canEnter()) return;
+    int dx = (cx > s.px) ? 1 : -1;
+    int dy = (cy > s.py) ? 1 : -1;
+    for (int step = 0; step < 400; step++) {
+        if (s.px != cx) s.px += dx;
+        if (s.py != cy) s.py += dy;
+        computeAbleMove(wt, s.px, s.py, b);
+        if (canEnter()) break;
+    }
+    if (getenv("WHG3_NUDGE_TRACE"))
+        std::printf("  nudge room=%d (%d,%d) -> (%d,%d)\n", s.room, ox, oy, s.px, s.py);
+}
+
+void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, bool openGoldDoor) {
     if (s.won) return;
 
     // 1. Movement (allowed during normal play and during pre-cut invincible window)
     if (s.moveReady) {
         uint8_t wt[24][36];
-        L.buildWallTiles(s.room, s.keysCollected, s.coinCount == L.totalCoins, wt);
+        L.buildWallTiles(s.room, s.keysCollected, openGoldDoor || s.coinCount == L.totalCoins, wt);
         movePlayer3(wt, input, s.px, s.py, s.jTR, s.jTL, s.jBR, s.jBL);
     }
 
@@ -670,6 +711,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths) 
     bool canHit = s.moveReady && s.doorCutTimer == 0 && s.invincibleLeft == 0;
     if (canHit) {
         if (L.enemyHit(s.room, q, s.enemyFrame, s.px, s.py)) {
+            s.deaths++;
             if (!allowDeaths) {
                 s.moveReady = false;
                 s.deathFade = 20;
@@ -722,7 +764,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths) 
                 if (s.coinCount == L.totalCoins && s.room != L.finishRoom) {
                     // Gold door cutscene in another room: 10 movable invincible frames, then 60 frozen.
                     s.invincibleLeft = 70;
-                    s.preCutLeft = 10;
+                    s.preCutLeft = getenv("WHG3_ITEMCUT_FREE") ? 0 : 10;
                 }
             }
         }
@@ -743,7 +785,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths) 
                 if (L.keyDefs[ky.keyIdx].doorRoom != s.room) {
                     // Remote door cutscene: 10 movable invincible frames, then 60 frozen.
                     s.invincibleLeft = 70;
-                    s.preCutLeft = 10;
+                    s.preCutLeft = getenv("WHG3_ITEMCUT_FREE") ? 0 : 10;
                 }
             }
         }
@@ -763,6 +805,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths) 
             s.keysCollected = s.keysBanked;
             s.px = L.rooms[s.room].spawns[s.curCheckIdx].first;
             s.py = L.rooms[s.room].spawns[s.curCheckIdx].second;
+            nudgeArrival(L, s);
             s.moveReady = true;
             s.justGotItem = false;
             s.invincibleLeft = 0;
@@ -835,6 +878,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths) 
                         else if (l == 4) s.py = 61;
                         else if (l == 1) s.px = 877;
                         else if (l == 2) s.px = 24;
+                        nudgeArrival(L, s);
                         return;
                     }
                 }
@@ -851,6 +895,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths) 
             if (nextRoom >= 0) {
                 s.room = nextRoom;
                 s.enemyFrame = 1;
+                nudgeArrival(L, s);
             }
         }
     }
