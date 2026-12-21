@@ -8436,6 +8436,19 @@ package TWHG3_AG_fla
          this.customTasLevel1 = true;
       }
 
+      public function startNormalLevel1() : void
+      {
+         var sc:Object = {level:1,inMainGame:true,mapRow:2,mapCol:"A",sceneTransition:"startLevel",locked:true,frames:[{playerX:150,playerY:301,inputTexts:[],events:[]}]};
+         this.tasDataObject.data.scenes = [sc];
+         this.tasDataObject.flush();
+         this.scene = 0;
+         this.loadScene(0,0);
+         this.tasMode = "write";
+         this.progressForwards = false;
+         this.progressBackwards = false;
+         this.customTasLevel1 = false;
+      }
+
       public function tasInputChanged(e:Event) : void
       {
          if(this.tasChangeTimer)
@@ -8698,7 +8711,7 @@ package TWHG3_AG_fla
          this.scene = -1;
          this.level = 0;
          this.inMainGame = true;
-         this.goToNextScene("gameLoad");
+         this.startNormalLevel1();
          this.progressForwards = false;
          this.progressBackwards = false;
          this.progressForwardsPrevious = true;
