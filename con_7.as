@@ -20,8 +20,6 @@ package TWHG3_AG_fla
    import flash.ui.ContextMenu;
    import flash.ui.ContextMenuItem;
    import flash.ui.Keyboard;
-   import flash.utils.Timer;
-   import flash.events.TimerEvent;
    
    [Embed(source="/_assets/assets.swf", symbol="symbol1069")]
    public dynamic class con_7 extends MovieClip
@@ -4296,13 +4294,6 @@ package TWHG3_AG_fla
          }
          else if(this.wonLevel && this.wonLevelTimer <= 0)
          {
-            if(this.customTasLevel1)
-            {
-               this.customTasLevel1 = false;
-               this.progressForwards = false;
-               this.tasMode = "write";
-               return;
-            }
             if(this.justLoaded && this.gotSaveData)
             {
                this.comment = "PUT THIS IN LOAD GAME FUNC";
@@ -8835,130 +8826,6 @@ package TWHG3_AG_fla
          this.__toolAssistText = this.createTextfield(0,510,875,50);
          this.__toolAssistText.defaultTextFormat = this.createTextFormat(20,this.COLOR.BLACK,TextFormatAlign.RIGHT,"Arial",false);
          this.__toolAssistText.text = "";
-         this.__tasInputText = this.createTextfield(10,10,880,28);
-         this.__tasInputText.defaultTextFormat = this.createTextFormat(16,this.COLOR.WHITE,TextFormatAlign.LEFT,"Arial",false);
-         this.__tasInputText.type = TextFieldType.INPUT;
-         this.__tasInputText.selectable = true;
-         this.__tasInputText.mouseEnabled = true;
-         this.__tasInputText.border = true;
-         this.__tasInputText.background = true;
-         this.__tasInputText.backgroundColor = 0x222222;
-         this.__tasInputText.text = "";
-         this.__tasInputText.addEventListener(Event.CHANGE,this.tasInputChanged);
-         this.__tasInputText.addEventListener(KeyboardEvent.KEY_DOWN,this.tasInputKeyDown);
-         this.__tasLoadButton = this.createTextfield(10,42,180,24);
-         this.__tasLoadButton.defaultTextFormat = this.createTextFormat(16,this.COLOR.WHITE,TextFormatAlign.CENTER,"Arial",true);
-         this.__tasLoadButton.selectable = false;
-         this.__tasLoadButton.mouseEnabled = true;
-         this.__tasLoadButton.buttonMode = true;
-         this.__tasLoadButton.border = true;
-         this.__tasLoadButton.background = true;
-         this.__tasLoadButton.backgroundColor = 0x444444;
-         this.__tasLoadButton.text = "LOAD TAS";
-         this.__tasLoadButton.addEventListener(MouseEvent.CLICK,this.loadTasString);
-         this.__tasHintText = this.createTextfield(200,42,690,24);
-         this.__tasHintText.defaultTextFormat = this.createTextFormat(13,this.COLOR.WHITE,TextFormatAlign.LEFT,"Arial",false);
-         this.__tasHintText.text = "Paste inputs (one token per frame, '-' waits), then click LOAD TAS";
-      }
-
-      public function startNormalLevel1() : void
-      {
-         var sc:Object = {level:1,inMainGame:true,mapRow:2,mapCol:"A",sceneTransition:"startLevel",locked:true,frames:[{playerX:150,playerY:301,inputTexts:[],events:[]}]};
-         this.tasDataObject.data.scenes = [sc];
-         this.tasDataObject.flush();
-         this.scene = 0;
-         this.loadScene(0,0);
-         this.tasMode = "write";
-         this.progressForwards = false;
-         this.progressBackwards = false;
-         this.customTasLevel1 = false;
-      }
-
-      public function loadTasString(e:MouseEvent = null) : void
-      {
-         var s:String = this.__tasInputText.text;
-         if(s == null)
-         {
-            return;
-         }
-         s = s.replace(/[,\r\n\t]+/g," ");
-         s = s.replace(/^\s+|\s+$/g,"");
-         if(s == "")
-         {
-            return;
-         }
-         var toks:Array = s.split(/\s+/);
-         var lengths:Array = [370,278,262,122,551,151,594,129,160];
-         var maps:Array = [["A",2],["B",2],["C",2],["B",2],["B",3],["B",2],["B",1],["B",2],["C",2]];
-         var starts:Array = [[150,301],[24,321],[24,321],[877,320],[484,61],[483,539],[484,539],[482,61],[24,277]];
-         var scenes:Array = [];
-         var pos:int = 0;
-         var si:int = 0;
-         while(si < lengths.length)
-         {
-            var scFrames:Array = [];
-            var k:int = 0;
-            while(k < lengths[si])
-            {
-               var t:String = toks[pos + k];
-               var arr:Array = [];
-               if(t != "-")
-               {
-                  var j:int = 0;
-                  while(j < t.length)
-                  {
-                     arr.push(t.charAt(j));
-                     j++;
-                  }
-               }
-               var ev:Array = [];
-               if(si == lengths.length - 1 && k == lengths[si] - 1)
-               {
-                  ev.push({type:"wonLevel"});
-               }
-               var px:Number = k == 0 ? starts[si][0] : 0;
-               var py:Number = k == 0 ? starts[si][1] : 0;
-               scFrames.push({playerX:px,playerY:py,inputTexts:arr,events:ev});
-               k++;
-            }
-            var sc:Object = {level:1,inMainGame:true,mapRow:maps[si][1],mapCol:maps[si][0],sceneTransition:(si == 0 ? "startLevel" : "switchMap"),locked:true,frames:scFrames};
-            scenes.push(sc);
-            pos += lengths[si];
-            si++;
-         }
-         this.tasDataObject.data.scenes = scenes;
-         this.tasDataObject.flush();
-         this.scene = 0;
-         this.loadScene(0,0);
-         this.tasMode = "read";
-         this.progressForwards = false;
-         this.progressBackwards = false;
-         this.gamePaused = false;
-         this.customTasLevel1 = true;
-      }
-
-      public function tasInputChanged(e:Event) : void
-      {
-         if(this.tasChangeTimer)
-         {
-            this.tasChangeTimer.stop();
-         }
-         this.tasChangeTimer = new Timer(500,1);
-         this.tasChangeTimer.addEventListener(TimerEvent.TIMER,this.tasInputTimer);
-         this.tasChangeTimer.start();
-      }
-
-      public function tasInputTimer(e:TimerEvent) : void
-      {
-         this.loadTasString(null);
-      }
-
-      public function tasInputKeyDown(e:KeyboardEvent) : void
-      {
-         if(e.keyCode == Keyboard.ENTER)
-         {
-            this.loadTasString(null);
-         }
       }
       
       public function initText() : void
@@ -9192,16 +9059,13 @@ package TWHG3_AG_fla
          this.saveDataObject = SharedObject.getLocal("TWHG3");
          this.eventsObject = SharedObject.getLocal("TWHG3TAS_events");
          this.initTasData();
-         this.tasDataObject.data.scenes = new Array();
-         this.tasMode = "write";
-         this.customTasLevel1 = false;
          this.safeMode = true;
          this.tasAutoPlay = false;
          this.currentSceneFrame = 0;
          this.scene = -1;
          this.level = 0;
          this.inMainGame = true;
-         this.startNormalLevel1();
+         this.goToNextScene("gameLoad");
          this.progressForwards = false;
          this.progressBackwards = false;
          this.progressForwardsPrevious = true;
