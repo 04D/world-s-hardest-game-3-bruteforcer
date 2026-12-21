@@ -28,6 +28,12 @@ struct Opts3 {
     bool nocoins = false;
     bool quiet = false;
     bool exhaustive = false;          // try every Stage-1 plan instead of only the top candidates
+    // Debug/resume support: start Stage 2 from a saved exact state and/or stop early.
+    bool hasStartState = false;
+    State3 startState{};
+    int startJob = 0;
+    int maxJobs = 0;                  // 0 = all jobs
+    std::string stateOut;             // save the exact state after each solved job
 };
 
 struct Bf3Result {
@@ -39,10 +45,13 @@ struct Bf3Result {
     std::string inputs;               // "U UR - ..."
     std::string roomPath;             // "A2 -> B2 -> C2 ..."
     std::vector<std::string> jobs;    // room-to-room jobs actually solved
+    bool verified = false;            // replaying the inputs from the start wins
+    int replayDeaths = 0;             // deaths observed during that replay
 };
 
 // Stage 1: Analyze room/key/door/coin/finish dependency graph and enumerate top macro-plans
-std::vector<MacroPlan3> planLevel3(const Level3 &L, int maxPlans = 16);
+std::vector<MacroPlan3> planLevel3(const Level3 &L, int maxPlans = 16, bool nocoins = false,
+                                   int maxExpansions = 0);
 
 // Stage 2: Frame-exact bruteforce using Stage 1's wall-distance heuristic and Flash 11.4 enemy hit tests
 Bf3Result runBf3(const Level3 &L, const Opts3 &o, int q = 1, const std::atomic<bool> *cancel = nullptr);
