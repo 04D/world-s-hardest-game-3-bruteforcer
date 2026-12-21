@@ -31,14 +31,21 @@ Reproduce the Level 1 route:
 
 ## Level 1 current best
 
-World record: 2730 frames. Best verified route here: **2756 frames, 1 death**,
+World record: 2730 frames. Best verified route here: **2617 frames, 0 deaths**,
 path `A2 -> B2 -> C2 -> B2 -> B3 -> B2 -> B1 -> B2 -> C2`
-(`level1_swap_free_2756.txt`, exact inputs included).
+(`level1_swap_free_2617.txt`, exact inputs included).
 
-The route uses `--swap-rooms 3 4 --anim-room 3` with `WHG3_ITEMCUT_FREE=1`:
+The route uses `--swap-rooms 3 4 --anim-room 3` with `WHG3_ITEMCUT_FREE=1`
+and `--beam 8192`:
 
     WHG3_ITEMCUT_FREE=1 ./src/whg3bf bf whg3_data.dat 1 900x600 \
-        --plan 0 --max 12000 --beam 4096 --swap-rooms 3 4 --anim-room 3 --path
+        --plan 0 --max 12000 --beam 8192 --swap-rooms 3 4 --anim-room 3 --path
+
+Segment times: A2 370, B2->C2 278, C2->B2 262, B2->B3 122, B3->B2 551,
+B2->B1 151, B1->B2 594, B2->C2 129, C2 finish 160.
+
+The earlier 2756-frame route with `--beam 4096` is kept as
+`level1_swap_free_2756.txt`.
 
 The important model correction: key and gold-door pickup animations do **not**
 freeze the player. The player can move during the whole 70-frame invincible
