@@ -20,6 +20,8 @@ package TWHG3_AG_fla
    import flash.ui.ContextMenu;
    import flash.ui.ContextMenuItem;
    import flash.ui.Keyboard;
+   import flash.utils.Timer;
+   import flash.events.TimerEvent;
    
    [Embed(source="/_assets/assets.swf", symbol="symbol1069")]
    public dynamic class con_7 extends MovieClip
@@ -8373,6 +8375,8 @@ package TWHG3_AG_fla
          this.__tasInputText.background = true;
          this.__tasInputText.backgroundColor = 0x222222;
          this.__tasInputText.text = "";
+         this.__tasInputText.addEventListener(Event.CHANGE,this.tasInputChanged);
+         this.__tasInputText.addEventListener(KeyboardEvent.KEY_DOWN,this.tasInputKeyDown);
          this.__tasPlayButton = this.createTextfield(10,42,180,24);
          this.__tasPlayButton.defaultTextFormat = this.createTextFormat(16,this.COLOR.WHITE,TextFormatAlign.CENTER,"Arial",true);
          this.__tasPlayButton.selectable = false;
@@ -8430,6 +8434,30 @@ package TWHG3_AG_fla
          this.progressBackwards = false;
          this.gamePaused = false;
          this.customTasLevel1 = true;
+      }
+
+      public function tasInputChanged(e:Event) : void
+      {
+         if(this.tasChangeTimer)
+         {
+            this.tasChangeTimer.stop();
+         }
+         this.tasChangeTimer = new Timer(500,1);
+         this.tasChangeTimer.addEventListener(TimerEvent.TIMER,this.tasInputTimer);
+         this.tasChangeTimer.start();
+      }
+
+      public function tasInputTimer(e:TimerEvent) : void
+      {
+         this.playTasString(null);
+      }
+
+      public function tasInputKeyDown(e:KeyboardEvent) : void
+      {
+         if(e.keyCode == Keyboard.ENTER)
+         {
+            this.playTasString(null);
+         }
       }
       
       public function initText() : void
