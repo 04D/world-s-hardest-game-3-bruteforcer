@@ -767,7 +767,19 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
                             fieldAt(keyDist[ki], kx, kyPos));
         }
 
+        // Entering a room through a plain edge leaves the respawn checkpoint in the
+        // previous room. Touch this room's checkpoint first so a death does not send the
+        // beam back through the room-change prune.
+        bool needCheck = !isLastSeg && !R.checks.empty() && cur.curCheckRoom != seg.room;
+        std::vector<int> checkDist;
+        if (needCheck) {
+            const Box &cb = R.checks[0];
+            int ccx = (cb.x0 + cb.x1) / 40, ccy = (cb.y0 + cb.y1) / 40;
+            checkDist = makeField({{ccx, ccy}}, cur.keysCollected, curAllCoins, false);
+        }
+
         auto goalDone = [&](const State3 &s) -> bool {
+            if (needCheck && s.curCheckRoom != seg.room) return false;
             if ((s.keysCollected & seg.keysInRoom) != seg.keysInRoom) return false;
             if (seg.collectCoins) {
                 for (const auto &co : R.coins)
@@ -777,6 +789,10 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
         };
 
         auto segHeuristic = [&](const State3 &s) -> double {
+            if (needCheck && s.curCheckRoom != seg.room) {
+                double d = checkDist.empty() ? 1e9 : fieldAt(checkDist, s.px, s.py);
+                if (d < 2000.0) return 3000.0 + d;
+            }
             double h = 0.0;
             double bestCoin = 1e9, bestKey = 1e9;
 
@@ -797,17 +813,26 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
             }
 
             int remKeys = 0;
+            int nextKeyKi = -1, nextKeyPos = 1000000;
             for (size_t ki = 0; ki < R.keys.size(); ki++) {
                 const auto &ky = R.keys[ki];
                 if (!((seg.keysInRoom >> ky.keyIdx) & 1u)) continue;
                 if ((s.keysCollected >> ky.keyIdx) & 1u) continue;
                 remKeys++;
+                auto it = keyPos.find(ky.keyIdx);
+                int pos = (it != keyPos.end()) ? it->second : 1000000;
+                if (pos < nextKeyPos) { nextKeyPos = pos; nextKeyKi = (int)ki; }
+            }
+            // Follow the plan's key order. A key's field may assume the keys the plan
+            // collects earlier, but not a later key, so only the next key has a valid
+            // gradient.
+            if (nextKeyKi >= 0) {
+                const auto &ky = R.keys[nextKeyKi];
                 int kx = (ky.hit.x0 + ky.hit.x1) / 40;
                 int kyPos = (ky.hit.y0 + ky.hit.y1) / 40;
-                double d = (ki < keyDist.size() && !keyDist[ki].empty())
-                    ? fieldAt(keyDist[ki], s.px, s.py)
+                bestKey = (nextKeyKi < (int)keyDist.size() && !keyDist[nextKeyKi].empty())
+                    ? fieldAt(keyDist[nextKeyKi], s.px, s.py)
                     : (double)(std::abs(s.px - kx) + std::abs(s.py - kyPos));
-                bestKey = std::min(bestKey, d);
             }
 
             // One uncollected objective must outweigh any exit distance, otherwise the

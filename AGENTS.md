@@ -53,8 +53,12 @@ output is block-buffered and looks stalled.
 * The exit field is walls-only. A permanent-enemy mask can split a room and
   make the exit unreachable even though the start and target are both open.
 * Key fields may only assume segment keys the plan collects *before* that key
-  (`plan.keyOrder`). Assuming a later key opens its door early and leaves the
-  gradient stalled at a closed door.
+  (`plan.keyOrder`), and the heuristic follows the earliest uncollected key in
+  that order. Assuming a later key opens its door early and leaves the gradient
+  stalled at a closed door.
+* When a job starts in a room reached through a plain edge, the respawn
+  checkpoint is still in the previous room. The job first touches this room's
+  checkpoint; otherwise the room-change prune discards every death respawn.
 * Room transitions put the player on the opposite border, which is a wall
   tile. `nudgeArrival` walks toward the room centre until a move is possible;
   it runs on transitions, respawns, initial state, and loaded state files.
@@ -76,9 +80,9 @@ output is block-buffered and looks stalled.
 
 ## Level status
 
-* Level 1: solved end-to-end, 2918 frames, verified replay, 9 jobs.
-* Level 2: solved end-to-end, 4928 frames, verified replay, 9 jobs.
-* Level 3: solved end-to-end, 9239 frames, verified replay, 20 jobs.
+* Level 1: solved end-to-end, 2963 frames, verified replay, 9 jobs.
+* Level 2: solved end-to-end, 6170 frames, verified replay, 13 jobs (plan 0).
+* Level 3: solved end-to-end, 9149 frames, verified replay, 21 jobs (plan 0).
 * Level 5: plan 0 solved jobs 0-7 (A4->B4 1322f, B4->C4 830f, C4->C3 1237f,
   C3->C4 559f, C4->D4 137f, D4->C4 531f, C4->B4 306f, B4->B3 321f,
   total 5243f); job 8 B3->C3 (8 coins, keys 8/9) is the long pole.
