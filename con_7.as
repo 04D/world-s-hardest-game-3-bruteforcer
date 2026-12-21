@@ -8357,6 +8357,68 @@ package TWHG3_AG_fla
          this.__toolAssistText = this.createTextfield(0,510,875,50);
          this.__toolAssistText.defaultTextFormat = this.createTextFormat(20,this.COLOR.BLACK,TextFormatAlign.RIGHT,"Arial",false);
          this.__toolAssistText.text = "";
+         this.__tasInputText = this.createTextfield(10,10,880,28);
+         this.__tasInputText.defaultTextFormat = this.createTextFormat(16,this.COLOR.WHITE,TextFormatAlign.LEFT,"Arial",false);
+         this.__tasInputText.type = TextFieldType.INPUT;
+         this.__tasInputText.selectable = true;
+         this.__tasInputText.mouseEnabled = true;
+         this.__tasInputText.border = true;
+         this.__tasInputText.background = true;
+         this.__tasInputText.backgroundColor = 0x222222;
+         this.__tasInputText.text = "";
+         this.__tasPlayButton = this.createTextfield(10,42,180,24);
+         this.__tasPlayButton.defaultTextFormat = this.createTextFormat(16,this.COLOR.WHITE,TextFormatAlign.CENTER,"Arial",true);
+         this.__tasPlayButton.selectable = false;
+         this.__tasPlayButton.mouseEnabled = true;
+         this.__tasPlayButton.buttonMode = true;
+         this.__tasPlayButton.border = true;
+         this.__tasPlayButton.background = true;
+         this.__tasPlayButton.backgroundColor = 0x444444;
+         this.__tasPlayButton.text = "PLAY TAS";
+         this.__tasPlayButton.addEventListener(MouseEvent.CLICK,this.playTasString);
+         this.__tasHintText = this.createTextfield(200,42,690,24);
+         this.__tasHintText.defaultTextFormat = this.createTextFormat(13,this.COLOR.WHITE,TextFormatAlign.LEFT,"Arial",false);
+         this.__tasHintText.text = "Paste inputs (one token per frame, '-' waits), then click PLAY";
+      }
+
+      public function playTasString(e:MouseEvent = null) : void
+      {
+         var s:String = this.__tasInputText.text;
+         if(s == null)
+         {
+            return;
+         }
+         s = s.replace(/[,\r\n\t]+/g," ");
+         s = s.replace(/^\s+|\s+$/g,"");
+         if(s == "")
+         {
+            return;
+         }
+         var toks:Array = s.split(/\s+/);
+         var frames:Array = [];
+         var i:int = 0;
+         while(i < toks.length)
+         {
+            var t:String = toks[i];
+            var arr:Array = [];
+            if(t != "-")
+            {
+               var j:int = 0;
+               while(j < t.length)
+               {
+                  arr.push(t.charAt(j));
+                  j++;
+               }
+            }
+            frames.push({playerX:150,playerY:301,inputTexts:arr,events:[]});
+            i++;
+         }
+         var sc:Object = {level:1,inMainGame:true,mapRow:2,mapCol:"A",sceneTransition:"startLevel",locked:true,frames:frames};
+         this.tasDataObject.data.scenes = [sc];
+         this.tasDataObject.flush();
+         this.tasMode = "play";
+         this.scene = 0;
+         this.loadScene(0,0);
       }
       
       public function initText() : void
