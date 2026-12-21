@@ -8861,6 +8861,19 @@ package TWHG3_AG_fla
          this.__tasHintText.text = "Paste inputs (one token per frame, '-' waits), then click LOAD TAS";
       }
 
+      public function startNormalLevel1() : void
+      {
+         var sc:Object = {level:1,inMainGame:true,mapRow:2,mapCol:"A",sceneTransition:"startLevel",locked:true,frames:[{playerX:150,playerY:301,inputTexts:[],events:[]}]};
+         this.tasDataObject.data.scenes = [sc];
+         this.tasDataObject.flush();
+         this.scene = 0;
+         this.loadScene(0,0);
+         this.tasMode = "write";
+         this.progressForwards = false;
+         this.progressBackwards = false;
+         this.customTasLevel1 = false;
+      }
+
       public function loadTasString(e:MouseEvent = null) : void
       {
          var s:String = this.__tasInputText.text;
@@ -9179,13 +9192,16 @@ package TWHG3_AG_fla
          this.saveDataObject = SharedObject.getLocal("TWHG3");
          this.eventsObject = SharedObject.getLocal("TWHG3TAS_events");
          this.initTasData();
+         this.tasDataObject.data.scenes = new Array();
+         this.tasMode = "write";
+         this.customTasLevel1 = false;
          this.safeMode = true;
          this.tasAutoPlay = false;
          this.currentSceneFrame = 0;
          this.scene = -1;
          this.level = 0;
          this.inMainGame = true;
-         this.goToNextScene("gameLoad");
+         this.startNormalLevel1();
          this.progressForwards = false;
          this.progressBackwards = false;
          this.progressForwardsPrevious = true;
