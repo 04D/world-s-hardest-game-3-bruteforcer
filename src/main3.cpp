@@ -16,7 +16,7 @@ static void usage() {
         "usage: whg3bf plan <whg3_data.dat> <level>\n"
         "       whg3bf bf   <whg3_data.dat> <level> [WxH] [--max N] [--beam N] [--plan N]\n"
         "                                       [--candidates N] [--exhaustive] [--no-deaths]\n"
-        "                                       [--nocoins] [--path] [--quiet]\n"
+        "                                       [--nocoins] [--quality low|high] [--path] [--quiet]\n"
         "                                       [--start-job N] [--max-jobs N]\n"
         "                                       [--state-in FILE] [--state-out FILE]\n"
         "       whg3bf info <whg3_data.dat> <level> [WxH]\n");
@@ -87,6 +87,7 @@ int main(int argc, char **argv) try {
     uint32_t mapKeys = 0;
     Opts3 o;
     bool showPath = false;
+    int q = 1;
 
     for (int i = 4; i < argc; i++) {
         std::string a = argv[i];
@@ -105,6 +106,10 @@ int main(int argc, char **argv) try {
         }
         else if (a == "--no-deaths") o.allowDeaths = false;
         else if (a == "--nocoins") o.nocoins = true;
+        else if (a == "--quality" && i + 1 < argc) {
+            std::string v = argv[++i];
+            q = (v == "low" || v == "0") ? 0 : 1;
+        }
         else if (a == "--path") showPath = true;
         else if (a == "--room" && i + 1 < argc) mapRoom = std::stoi(argv[++i]);
         else if (a == "--keys" && i + 1 < argc) mapKeys = (uint32_t)std::stoul(argv[++i]);
@@ -199,7 +204,7 @@ int main(int argc, char **argv) try {
     }
 
     if (mode == "bf") {
-        Bf3Result B = runBf3(L, o, 1);
+        Bf3Result B = runBf3(L, o, q);
         if (B.frame < 0) {
             std::printf("Level %d %dx%d: no route within --max %d (lb=%d, states=%ld)\n",
                         level, W, H, o.maxT, B.lb0, B.states);
