@@ -764,7 +764,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
                 if (s.coinCount == L.totalCoins && s.room != L.finishRoom) {
                     // Gold door cutscene in another room: 10 movable invincible frames, then 60 frozen.
                     s.invincibleLeft = 70;
-                    s.preCutLeft = getenv("WHG3_ITEMCUT_FREE") ? 0 : 10;
+                    s.preCutLeft = 10;
                 }
             }
         }
@@ -785,7 +785,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
                 if (L.keyDefs[ky.keyIdx].doorRoom != s.room) {
                     // Remote door cutscene: 10 movable invincible frames, then 60 frozen.
                     s.invincibleLeft = 70;
-                    s.preCutLeft = getenv("WHG3_ITEMCUT_FREE") ? 0 : 10;
+                    s.preCutLeft = 10;
                 }
             }
         }
