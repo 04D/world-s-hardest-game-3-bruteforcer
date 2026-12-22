@@ -17,7 +17,7 @@ VK = {"U": 0x26, "D": 0x28, "L": 0x25, "R": 0x27}
 VK_A = 0x41
 KEYUP = 0x2
 FRAME_SECONDS = 1.0 / 30.0
-TOKENS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "level1_2617_tas_space.txt")
+TOKENS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "level1_2855_tas_space.txt")
 
 user32 = ctypes.windll.user32
 
