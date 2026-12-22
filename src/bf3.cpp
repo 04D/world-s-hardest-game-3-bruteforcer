@@ -890,7 +890,7 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
             if (s.invincibleLeft > 0) h += 5.0;
             // Time spent frozen or respawning is real cost. Without it the beam fills with
             // dying states that happen to sit close to a coin and never makes progress.
-            if (s.deathFade > 0) h += 60.0 + s.deathFade * 4.0;
+            if (s.deathFade > 0) h += (double)s.deathFade;
             if (s.doorCutTimer > 0) h += (double)s.doorCutTimer;
             if (s.preCutLeft > 0) h += (double)s.preCutLeft;
             return h + bestLocal * 0.5;
