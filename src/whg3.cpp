@@ -761,8 +761,9 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
                 } else {
                     s.justGotItem = true;
                 }
-                if (s.coinCount == L.totalCoins && s.room != L.finishRoom) {
-                    // Gold door cutscene in another room: 10 movable invincible frames, then 60 frozen.
+                if (s.coinCount == L.totalCoins) {
+                    // Last coin: the gold-door animation is the same cutscene type as a
+                    // remote key clip -- 10 movable invincible frames, then 60 frozen.
                     s.invincibleLeft = 70;
                     s.preCutLeft = 10;
                 }
