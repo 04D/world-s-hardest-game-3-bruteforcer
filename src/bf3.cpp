@@ -231,7 +231,7 @@ std::vector<MacroPlan3> planLevel3(const Level3 &L, int maxPlans, bool nocoins, 
 
     std::set<std::tuple<int, int, int, uint32_t, uint32_t>> vis;
     std::vector<MacroPlan3> plans;
-    std::set<std::pair<std::vector<int>, uint32_t>> seenPlans;
+    std::set<std::tuple<std::vector<int>, uint32_t, std::vector<int>>> seenPlans;
 
     int expansions = 0;
     int expLimit = maxExpansions > 0 ? maxExpansions : (L.totalKeys > 15 ? 500000 : 30000);
@@ -256,7 +256,7 @@ std::vector<MacroPlan3> planLevel3(const Level3 &L, int maxPlans, bool nocoins, 
 
         for (const auto &f : rr.finishes) {
             // Key order plus coin-room mask identifies the dependency choices that matter.
-            if (!seenPlans.insert(std::make_pair(cur.keyOrder, cur.coinRooms)).second) continue;
+            if (!seenPlans.insert(std::make_tuple(cur.keyOrder, cur.coinRooms, cur.roomTrace)).second) continue;
 
             MacroPlan3 mp;
             mp.lbFrames = cur.dist + f.dist;
@@ -1238,7 +1238,7 @@ static bool verifyRoute3(const Level3 &L, const std::vector<int> &moves, int q,
 
 Bf3Result runBf3(const Level3 &L, const Opts3 &o, int q, const std::atomic<bool> *cancel) {
     Bf3Result res;
-    auto plans = planLevel3(L, 16, o.nocoins);
+    auto plans = planLevel3(L, 16, o.nocoins, o.exhaustive ? 2000000 : 0);
     if (o.swapA >= 0 && o.swapB >= 0) {
         for (auto &pl : plans) {
             int ia = -1, ib = -1;
