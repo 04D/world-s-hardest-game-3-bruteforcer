@@ -28,6 +28,7 @@ struct Opts3 {
     bool nocoins = false;
     bool quiet = false;
     bool exhaustive = false;          // try every Stage-1 plan instead of only the top candidates
+    bool customRoute = false;         // use the hardcoded A2->B2->C2->B2->B3->B2->B1->B2->C2 route
     bool animKeys = false;            // collect every room key, even if no door needs it (cutscene clips)
     int swapA = -1, swapB = -1;       // experiment: swap two room visits in each Stage-1 plan
     int animRoom = -1;                // collect this room's optional keys (cutscene clips)

@@ -98,6 +98,7 @@ int main(int argc, char **argv) try {
         else if (a == "--plan" && i + 1 < argc) o.planIdx = std::stoi(argv[++i]);
         else if (a == "--candidates" && i + 1 < argc) o.maxCandidatePlans = std::stoi(argv[++i]);
         else if (a == "--exhaustive") o.exhaustive = true;
+        else if (a == "--custom-route") o.customRoute = true;
         else if (a == "--anim-keys") o.animKeys = true;
         else if (a == "--anim-room" && i + 1 < argc) o.animRoom = std::stoi(argv[++i]);
         else if (a == "--swap-rooms" && i + 2 < argc) {

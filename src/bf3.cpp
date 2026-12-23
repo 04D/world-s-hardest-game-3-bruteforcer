@@ -1252,6 +1252,16 @@ Bf3Result runBf3(const Level3 &L, const Opts3 &o, int q, const std::atomic<bool>
                 std::swap(pl.collectCoins[ia], pl.collectCoins[ib]);
         }
     }
+    if (o.customRoute) {
+        MacroPlan3 mp;
+        mp.roomTrace = {0, 1, 2, 1, 4, 1, 3, 1, 2};
+        mp.collectCoins = {1, 0, 0, 0, 1, 1, 1, 0, 0};
+        mp.keyOrder = {0, 1, 2, 3, 4};
+        mp.branchCount = 8;
+        mp.summary = "custom A2(coins)->B2->C2->B2->B3(coins)->B2(coins)->B1(coins)->B2->C2";
+        plans.clear();
+        plans.push_back(mp);
+    }
     if (plans.empty()) return res;
     res.lb0 = plans.front().lbFrames;
 
