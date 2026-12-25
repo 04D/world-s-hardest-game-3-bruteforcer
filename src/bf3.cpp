@@ -231,7 +231,7 @@ std::vector<MacroPlan3> planLevel3(const Level3 &L, int maxPlans, bool nocoins, 
 
     std::set<std::tuple<int, int, int, uint32_t, uint32_t>> vis;
     std::vector<MacroPlan3> plans;
-    std::set<std::pair<std::vector<int>, uint32_t>> seenPlans;
+    std::set<std::tuple<std::vector<int>, uint32_t, std::vector<int>>> seenPlans;
 
     int expansions = 0;
     int expLimit = maxExpansions > 0 ? maxExpansions : (L.totalKeys > 15 ? 500000 : 30000);
@@ -256,7 +256,7 @@ std::vector<MacroPlan3> planLevel3(const Level3 &L, int maxPlans, bool nocoins, 
 
         for (const auto &f : rr.finishes) {
             // Key order plus coin-room mask identifies the dependency choices that matter.
-            if (!seenPlans.insert(std::make_pair(cur.keyOrder, cur.coinRooms)).second) continue;
+            if (!seenPlans.insert(std::make_tuple(cur.keyOrder, cur.coinRooms, cur.roomTrace)).second) continue;
 
             MacroPlan3 mp;
             mp.lbFrames = cur.dist + f.dist;
@@ -565,6 +565,7 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
 
     State3 cur;
     if (o.hasStartState) cur = o.startState;
+    if (o.enemyFrameOverride >= 0) cur.enemyFrame = o.enemyFrameOverride;
     else initState3(L, cur);
     nudgeArrival(L, cur);
     int totalFrames = 0;
@@ -824,11 +825,21 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
             double bestCoin = 1e9, bestKey = 1e9;
 
             int remCoins = 0;
+            int nextOrderCoin = -1;
+            bool orderApplies = false;
+            if (seg.collectCoins && !o.coinOrder.empty()) {
+                for (int gi : o.coinOrder)
+                    if (!s.hasCoin(gi)) { nextOrderCoin = gi; break; }
+                if (nextOrderCoin >= 0)
+                    for (const auto &co : R.coins)
+                        if (co.globalIdx == nextOrderCoin) { orderApplies = true; break; }
+            }
             if (seg.collectCoins) {
                 for (size_t ci = 0; ci < R.coins.size(); ci++) {
                     const auto &co = R.coins[ci];
                     if (s.hasCoin(co.globalIdx)) continue;
                     remCoins++;
+                    if (orderApplies && co.globalIdx != nextOrderCoin) continue;
                     int cx = (co.hit.x0 + co.hit.x1) / 40;
                     int cy = (co.hit.y0 + co.hit.y1) / 40;
                     double d;
@@ -890,7 +901,7 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
             if (s.invincibleLeft > 0) h += 5.0;
             // Time spent frozen or respawning is real cost. Without it the beam fills with
             // dying states that happen to sit close to a coin and never makes progress.
-            if (s.deathFade > 0) h += 60.0 + s.deathFade * 4.0;
+            if (s.deathFade > 0) h += (double)s.deathFade;
             if (s.doorCutTimer > 0) h += (double)s.doorCutTimer;
             if (s.preCutLeft > 0) h += (double)s.preCutLeft;
             return h + bestLocal * 0.5;
@@ -1238,7 +1249,7 @@ static bool verifyRoute3(const Level3 &L, const std::vector<int> &moves, int q,
 
 Bf3Result runBf3(const Level3 &L, const Opts3 &o, int q, const std::atomic<bool> *cancel) {
     Bf3Result res;
-    auto plans = planLevel3(L, 16, o.nocoins);
+    auto plans = planLevel3(L, 16, o.nocoins, o.exhaustive ? 2000000 : 0);
     if (o.swapA >= 0 && o.swapB >= 0) {
         for (auto &pl : plans) {
             int ia = -1, ib = -1;
@@ -1251,6 +1262,16 @@ Bf3Result runBf3(const Level3 &L, const Opts3 &o, int q, const std::atomic<bool>
             if (ia < (int)pl.collectCoins.size() && ib < (int)pl.collectCoins.size())
                 std::swap(pl.collectCoins[ia], pl.collectCoins[ib]);
         }
+    }
+    if (o.customRoute) {
+        MacroPlan3 mp;
+        mp.roomTrace = {0, 1, 2, 1, 4, 1, 3, 1, 2};
+        mp.collectCoins = {1, 0, 0, 0, 1, 1, 1, 0, 0};
+        mp.keyOrder = {0, 1, 2, 3, 4};
+        mp.branchCount = 8;
+        mp.summary = "custom A2(coins)->B2->C2->B2->B3(coins)->B2(coins)->B1(coins)->B2->C2";
+        plans.clear();
+        plans.push_back(mp);
     }
     if (plans.empty()) return res;
     res.lb0 = plans.front().lbFrames;

@@ -134,6 +134,12 @@ struct State3 {
 };
 
 // 9 input choices: 0:none, 1:U, 2:D, 3:L, 4:R, 5:UR, 6:UL, 7:DR, 8:DL
+void setWallBias3(int b);
+void setRoomEnemyStart3(int v);
+void setNoEnemyHits3(int v);
+void setAbleNormal3(int v);
+void setNoKeyCutscene3(int v);
+void setWallBiasXY3(int x, int y);
 void movePlayer3(const uint8_t wallTiles[24][36], int input, int &px, int &py,
                  bool &jTR, bool &jTL, bool &jBR, bool &jBL);
 
