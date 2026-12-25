@@ -499,6 +499,18 @@ struct Bounds3 {
     bool aT, aB, aR, aL, aTR, aTL, aBR, aBL;
 };
 
+int g_wallBiasX = 0, g_wallBiasY = 0;
+int g_roomEnemyStart = 1;
+int g_noEnemyHits = 0;
+int g_ableNormal = 0;
+int g_noKeyCutscene = 1;
+void setNoKeyCutscene3(int v) { g_noKeyCutscene = v; }
+void setAbleNormal3(int v) { g_ableNormal = v; }
+void setNoEnemyHits3(int v) { g_noEnemyHits = v; }
+void setRoomEnemyStart3(int v) { g_roomEnemyStart = v; }
+void setWallBias3(int b) { g_wallBiasX = g_wallBiasY = b; }
+void setWallBiasXY3(int x, int y) { g_wallBiasX = x; g_wallBiasY = y; }
+
 static void computeAbleMove(const uint8_t w[24][36], int px, int py, Bounds3 &b) {
     // speed = 4, playerSizeWalls = 25, tileSize = 25
     // Note: floor((y - 12.5 + 4 - 1) / 25) = floor((2*y - 19) / 50)
@@ -508,27 +520,34 @@ static void computeAbleMove(const uint8_t w[24][36], int px, int py, Bounds3 &b)
         if (r != 0 && ((r < 0) != (den < 0))) q--;
         return q;
     };
-    b.pT    = flDiv(2 * py - 19, 50);
-    b.pB    = flDiv(2 * py + 17, 50);
-    b.pR    = flDiv(2 * px + 17, 50);
-    b.pL    = flDiv(2 * px - 19, 50);
-    b.pTps  = flDiv(2 * py - 27, 50);
-    b.pBps  = flDiv(2 * py + 25, 50);
-    b.pRps  = flDiv(2 * px + 25, 50);
-    b.pLps  = flDiv(2 * px - 27, 50);
-    b.pTms  = flDiv(2 * py - 11, 50);
+    b.pT    = flDiv(2 * py - 19 + g_wallBiasY, 50);
+    b.pB    = flDiv(2 * py + 17 + g_wallBiasY, 50);
+    b.pR    = flDiv(2 * px + 17 + g_wallBiasX, 50);
+    b.pL    = flDiv(2 * px - 19 + g_wallBiasX, 50);
+    b.pTps  = flDiv(2 * py - 27 + g_wallBiasY, 50);
+    b.pBps  = flDiv(2 * py + 25 + g_wallBiasY, 50);
+    b.pRps  = flDiv(2 * px + 25 + g_wallBiasX, 50);
+    b.pLps  = flDiv(2 * px - 27 + g_wallBiasX, 50);
+    b.pTms  = flDiv(2 * py - 11 + g_wallBiasY, 50);
     b.pBms  = flDiv(2 * py + 9,  50);
     b.pRms  = flDiv(2 * px + 9,  50);
-    b.pLms  = flDiv(2 * px - 11, 50);
-    b.pTms2 = flDiv(2 * py + 13, 50);
-    b.pBms2 = flDiv(2 * py - 15, 50);
-    b.pRms2 = flDiv(2 * px - 15, 50);
-    b.pLms2 = flDiv(2 * px + 13, 50);
+    b.pLms  = flDiv(2 * px - 11 + g_wallBiasX, 50);
+    b.pTms2 = flDiv(2 * py + 13 + g_wallBiasY, 50);
+    b.pBms2 = flDiv(2 * py - 15 + g_wallBiasY, 50);
+    b.pRms2 = flDiv(2 * px - 15 + g_wallBiasX, 50);
+    b.pLms2 = flDiv(2 * px + 13 + g_wallBiasX, 50);
 
-    b.aT  = tileAt(w, b.pTps, b.pR)   == 0 && tileAt(w, b.pTps, b.pL)   == 0;
-    b.aB  = tileAt(w, b.pBps, b.pR)   == 0 && tileAt(w, b.pBps, b.pL)   == 0;
-    b.aR  = tileAt(w, b.pT,   b.pRps) == 0 && tileAt(w, b.pB,   b.pRps) == 0;
-    b.aL  = tileAt(w, b.pT,   b.pLps) == 0 && tileAt(w, b.pB,   b.pLps) == 0;
+    if (g_ableNormal) {
+        b.aT  = tileAt(w, b.pT, b.pR) == 0 && tileAt(w, b.pT, b.pL) == 0;
+        b.aB  = tileAt(w, b.pB, b.pR) == 0 && tileAt(w, b.pB, b.pL) == 0;
+        b.aR  = tileAt(w, b.pT, b.pR) == 0 && tileAt(w, b.pB, b.pR) == 0;
+        b.aL  = tileAt(w, b.pT, b.pL) == 0 && tileAt(w, b.pB, b.pL) == 0;
+    } else {
+        b.aT  = tileAt(w, b.pTps, b.pR)   == 0 && tileAt(w, b.pTps, b.pL)   == 0;
+        b.aB  = tileAt(w, b.pBps, b.pR)   == 0 && tileAt(w, b.pBps, b.pL)   == 0;
+        b.aR  = tileAt(w, b.pT,   b.pRps) == 0 && tileAt(w, b.pB,   b.pRps) == 0;
+        b.aL  = tileAt(w, b.pT,   b.pLps) == 0 && tileAt(w, b.pB,   b.pLps) == 0;
+    }
     b.aTR = tileAt(w, b.pTps, b.pRps) == 0 && tileAt(w, b.pTps, b.pLms) == 0 && tileAt(w, b.pBms, b.pRps) == 0;
     b.aTL = tileAt(w, b.pTps, b.pRms) == 0 && tileAt(w, b.pTps, b.pLps) == 0 && tileAt(w, b.pBms, b.pLps) == 0;
     b.aBR = tileAt(w, b.pBps, b.pRps) == 0 && tileAt(w, b.pBps, b.pLms) == 0 && tileAt(w, b.pTms, b.pRps) == 0;
@@ -666,7 +685,7 @@ void initState3(const Level3 &L, State3 &s) {
     s.py = L.rooms[s.room].spawns[0].second;
     nudgeArrival(L, s);
     s.moveReady = true;
-    s.enemyFrame = 1;
+    s.enemyFrame = g_roomEnemyStart;
 }
 
 // Room edges are wall tiles in the map. A transition places the player on the
@@ -708,7 +727,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
     }
 
     // 2. Enemy hit test (blocked by invincibility / cutscene freeze / respawn fade)
-    bool canHit = s.moveReady && s.doorCutTimer == 0 && s.invincibleLeft == 0;
+    bool canHit = s.moveReady && s.doorCutTimer == 0 && s.invincibleLeft == 0 && !g_noEnemyHits;
     if (canHit) {
         if (L.enemyHit(s.room, q, s.enemyFrame, s.px, s.py)) {
             s.deaths++;
@@ -761,9 +780,10 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
                 } else {
                     s.justGotItem = true;
                 }
-                if (s.coinCount == L.totalCoins) {
+                if (s.coinCount == L.totalCoins && !onCheck) {
                     // Last coin: the gold-door animation is the same cutscene type as a
                     // remote key clip -- 10 movable invincible frames, then 60 frozen.
+                    // Banking the last coin on a checkpoint cancels it.
                     s.invincibleLeft = 70;
                     s.preCutLeft = 10;
                 }
@@ -783,8 +803,9 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
                     if (hitBox(pb, ck)) { onCheck = true; break; }
                 }
                 if (!onCheck) s.justGotItem = true;
-                if (L.keyDefs[ky.keyIdx].doorRoom != s.room) {
+                if (!g_noKeyCutscene && !onCheck && L.keyDefs[ky.keyIdx].doorRoom != s.room) {
                     // Remote door cutscene: 10 movable invincible frames, then 60 frozen.
+                    // Collecting the key while standing on a checkpoint cancels it.
                     s.invincibleLeft = 70;
                     s.preCutLeft = 10;
                 }
@@ -799,7 +820,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
             s.justDied = true;
             if (s.room != s.curCheckRoom) {
                 s.room = s.curCheckRoom;
-                s.enemyFrame = 1;
+                s.enemyFrame = g_roomEnemyStart;
             }
             std::memcpy(s.coinsCollected, s.coinsBanked, sizeof(s.coinsCollected));
             s.coinCount = s.bankedCoinCount;
@@ -873,7 +894,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
                         s.room = e.toRoom;
                         s.curCheckRoom = e.toRoom;
                         s.curCheckIdx = e.toCheck;
-                        s.enemyFrame = 1;
+                        s.enemyFrame = g_roomEnemyStart;
                         int l = loc();
                         if (l == 3) s.py = 539;
                         else if (l == 4) s.py = 61;
@@ -895,7 +916,7 @@ void stepState3(const Level3 &L, State3 &s, int input, int q, bool allowDeaths, 
             int nextRoom = L.findRoom(nc, nr);
             if (nextRoom >= 0) {
                 s.room = nextRoom;
-                s.enemyFrame = 1;
+                s.enemyFrame = g_roomEnemyStart;
                 nudgeArrival(L, s);
             }
         }

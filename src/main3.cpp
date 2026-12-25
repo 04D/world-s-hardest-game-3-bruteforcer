@@ -4,6 +4,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cmath>
+#include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -87,11 +89,21 @@ int main(int argc, char **argv) try {
     uint32_t mapKeys = 0;
     Opts3 o;
     bool showPath = false;
+    std::string replayFile;
+    int playerY1Delta = 0;
+    int playerRelShrink = 0;
+    int wallBias = 0, wallBiasX = 0, wallBiasY = 0;
+    int probeOverride = -1;
+    int roomEnemyStart = 1;
+    int noEnemyHits = 0;
+    int ableNormal = 0;
+    int noKeyCutscene = 1;
     int q = 1;
 
     for (int i = 4; i < argc; i++) {
         std::string a = argv[i];
         int w2, h2;
+        if (mode == "replay" && replayFile.empty() && !parseWxH(a, w2, h2)) { replayFile = a; continue; }
         if (parseWxH(a, w2, h2)) { W = w2; H = h2; }
         else if (a == "--max" && i + 1 < argc) o.maxT = std::stoi(argv[++i]);
         else if (a == "--beam" && i + 1 < argc) o.beamWidth = std::stoi(argv[++i]);
@@ -126,6 +138,17 @@ int main(int argc, char **argv) try {
             std::fclose(sf);
             o.hasStartState = true;
         }
+        else if (a == "--key-cutscene") noKeyCutscene = 0;
+        else if (a == "--no-key-cutscene") noKeyCutscene = 1;
+        else if (a == "--able-normal") ableNormal = 1;
+        else if (a == "--no-enemy-hits") noEnemyHits = 1;
+        else if (a == "--room-enemy-start" && i + 1 < argc) roomEnemyStart = std::stoi(argv[++i]);
+        else if (a == "--probe" && i + 1 < argc) probeOverride = std::stoi(argv[++i]);
+        else if (a == "--wall-bias" && i + 1 < argc) wallBias = std::stoi(argv[++i]);
+        else if (a == "--wall-bias-x" && i + 1 < argc) wallBiasX = std::stoi(argv[++i]);
+        else if (a == "--wall-bias-y" && i + 1 < argc) wallBiasY = std::stoi(argv[++i]);
+        else if (a == "--player-rel-shrink" && i + 1 < argc) playerRelShrink = std::stoi(argv[++i]);
+        else if (a == "--player-y1-delta" && i + 1 < argc) playerY1Delta = std::stoi(argv[++i]);
         else if (a == "--enemy-frame" && i + 1 < argc) o.enemyFrameOverride = std::stoi(argv[++i]);
         else if (a == "--coin-order" && i + 1 < argc) {
             std::string v = argv[++i];
@@ -143,6 +166,22 @@ int main(int argc, char **argv) try {
 
     Level3 L;
     L.init(D, level, W, H);
+    setRoomEnemyStart3(roomEnemyStart);
+    setNoEnemyHits3(noEnemyHits);
+    setAbleNormal3(ableNormal);
+    setNoKeyCutscene3(noKeyCutscene);
+    setWallBias3(wallBias);
+    if (probeOverride >= 0) { L.dxProbe = L.dyProbe = probeOverride; }
+    setWallBiasXY3(wallBiasX, wallBiasY);
+    if (playerY1Delta) L.playerRel.y1 += playerY1Delta;
+    if (playerRelShrink) {
+        L.playerRel.x0 += playerRelShrink;
+        L.playerRel.x1 -= playerRelShrink;
+        L.playerRel.y0 += playerRelShrink;
+        L.playerRel.y1 -= playerRelShrink;
+        L.dxProbe = (long)std::llround((L.playerRel.x1 - L.playerRel.x0) / 2.5);
+        L.dyProbe = (long)std::llround((L.playerRel.y1 - L.playerRel.y0) / 2.5);
+    }
 
     if (mode == "info") {
         std::printf("WHG3 Level %d (%dx%d): %zu rooms, %d coins, %d keys, start=%s%d, finish=%s%d (c%d)\n",
@@ -229,6 +268,61 @@ int main(int argc, char **argv) try {
                     std::printf("  solved %s\n", job.c_str());
             }
         }
+        return 0;
+    }
+
+    if (mode == "replay") {
+        std::ifstream in(replayFile);
+        if (!in) { std::fprintf(stderr, "error: cannot read %s\n", replayFile.c_str()); return 1; }
+        State3 s;
+        initState3(L, s);
+        if (o.enemyFrameOverride >= 0) s.enemyFrame = o.enemyFrameOverride;
+        std::string tok;
+        int ex, ey, er;
+        int frame = 0, div = 0, firstDiv = -1, lastDeaths = 0, lastCoins = 0;
+        uint32_t lastKeys = 0;
+        long maxErr = 0;
+        while (in >> tok >> ex >> ey >> er) {
+            if (s.room != er || s.px != ex || s.py != ey) {
+                if (firstDiv < 0) {
+                    firstDiv = frame;
+                    std::printf("first divergence frame %d: sim room %d (%d,%d) vs tas room %d (%d,%d)\n",
+                                frame, s.room, s.px, s.py, er, ex, ey);
+                }
+                long dx = s.px - ex, dy = s.py - ey;
+                maxErr = std::max(maxErr, dx * dx + dy * dy);
+                div++;
+            }
+            std::printf("C %d %d %d %d %d %d %d %s j%d%d%d%d\n", frame, s.room, s.px, s.py, er, ex, ey, tok.c_str(), (int)s.jTR, (int)s.jTL, (int)s.jBR, (int)s.jBL);
+            int input = 0;
+            if (tok == "U") input = 1;
+            else if (tok == "D") input = 2;
+            else if (tok == "L") input = 3;
+            else if (tok == "R") input = 4;
+            else if (tok == "UR") input = 5;
+            else if (tok == "UL") input = 6;
+            else if (tok == "DR") input = 7;
+            else if (tok == "DL") input = 8;
+            stepState3(L, s, input, q, true, false);
+            frame++;
+            if (s.deaths != lastDeaths) {
+                std::printf("DTH %d room %d pos (%d,%d) enemyFrame %d deaths %d\n",
+                            frame, s.room, s.px, s.py, s.enemyFrame, s.deaths);
+                lastDeaths = s.deaths;
+            }
+            if (s.coinCount != lastCoins || s.keysCollected != lastKeys) {
+                std::printf("EV %d room %d pos (%d,%d) coin %d keys %u\n",
+                            frame, s.room, s.px, s.py, s.coinCount, s.keysCollected);
+                lastCoins = s.coinCount;
+                lastKeys = s.keysCollected;
+            }
+            if (frame % 200 == 0)
+                std::printf("frame %d room %d pos (%d,%d) coins %d keys %u won %d\n",
+                            frame, s.room, s.px, s.py, s.coinCount, s.keysCollected, (int)s.won);
+            if (s.won) break;
+        }
+        std::printf("replay frames %d divergences %d first %d maxErr2 %ld won %d deaths %d coins %d keys %u\n",
+                    frame, div, firstDiv, maxErr, (int)s.won, s.deaths, s.coinCount, s.keysCollected);
         return 0;
     }
 
