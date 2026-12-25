@@ -126,6 +126,17 @@ int main(int argc, char **argv) try {
             std::fclose(sf);
             o.hasStartState = true;
         }
+        else if (a == "--enemy-frame" && i + 1 < argc) o.enemyFrameOverride = std::stoi(argv[++i]);
+        else if (a == "--coin-order" && i + 1 < argc) {
+            std::string v = argv[++i];
+            size_t p = 0;
+            while (p < v.size()) {
+                size_t q = v.find(',', p);
+                if (q == std::string::npos) q = v.size();
+                if (q > p) o.coinOrder.push_back(std::stoi(v.substr(p, q - p)));
+                p = q + 1;
+            }
+        }
         else if (a == "--quiet") o.quiet = true;
         else usage();
     }

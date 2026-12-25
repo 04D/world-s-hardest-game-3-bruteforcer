@@ -565,6 +565,7 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
 
     State3 cur;
     if (o.hasStartState) cur = o.startState;
+    if (o.enemyFrameOverride >= 0) cur.enemyFrame = o.enemyFrameOverride;
     else initState3(L, cur);
     nudgeArrival(L, cur);
     int totalFrames = 0;
@@ -824,11 +825,21 @@ static Bf3Result runPlan3(const Level3 &L, const MacroPlan3 &plan, const Opts3 &
             double bestCoin = 1e9, bestKey = 1e9;
 
             int remCoins = 0;
+            int nextOrderCoin = -1;
+            bool orderApplies = false;
+            if (seg.collectCoins && !o.coinOrder.empty()) {
+                for (int gi : o.coinOrder)
+                    if (!s.hasCoin(gi)) { nextOrderCoin = gi; break; }
+                if (nextOrderCoin >= 0)
+                    for (const auto &co : R.coins)
+                        if (co.globalIdx == nextOrderCoin) { orderApplies = true; break; }
+            }
             if (seg.collectCoins) {
                 for (size_t ci = 0; ci < R.coins.size(); ci++) {
                     const auto &co = R.coins[ci];
                     if (s.hasCoin(co.globalIdx)) continue;
                     remCoins++;
+                    if (orderApplies && co.globalIdx != nextOrderCoin) continue;
                     int cx = (co.hit.x0 + co.hit.x1) / 40;
                     int cy = (co.hit.y0 + co.hit.y1) / 40;
                     double d;
